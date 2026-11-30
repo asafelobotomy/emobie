@@ -40,6 +40,7 @@ import "./styles/toolbar.css";
 import "./styles/layout.css";
 import "./styles/settings.css";
 import "./styles/macros.css";
+import "./styles/fontpad.css";
 
 function App() {
   const {

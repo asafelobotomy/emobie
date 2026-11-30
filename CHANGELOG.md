@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-30
+
+### Added
+
+- **Font style section.** The new **Aa** tab beside Macros is a box to type in and a list of styles. Pick a style and what you type appears in it as you go; **Enter** or the copy button copies it (and pastes it, when Auto-paste is on), **Shift+Enter** starts a new line. The list shows your own text in every style, and the search box narrows it by name. Upside down and Wide spacing rearrange the text, so those two show their result under the box instead. The last style you used is remembered.
+- **Seven more font styles**, for macros and the new section: Parenthesized, Wide spacing, Subscript, Slashed, Double underline, Wavy underline and Overline, making 30.
+
+### Changed
+
+- **Digits and capitals follow more styles.** Bold italic, Bold script, Bold fraktur and the two Sans italic styles now style digits (with the bold or sans digits, the nearest Unicode has), Black circled has its own digits, and Superscript covers the capitals Unicode has a superscript for.
+- **Emoji and accented letters survive a font style.** Strikethrough and the underlines no longer break a joined emoji (a family, a flag) by putting a mark inside it, and Upside down keeps such emoji and accented letters in one piece when it reverses the text.
+
+### Notes
+
+- The styles are Unicode look-alike characters written from the Unicode Standard's code charts; no third-party data set is involved. Some styles need a font with those characters, such as `noto-fonts` on Arch.
+
 ## [0.9.8] - 2026-11-26
 
 ### Fixed

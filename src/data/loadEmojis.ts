@@ -94,9 +94,20 @@ export const MACROS_CATEGORY: Category = {
   icon: "⌘",
 };
 
+export const FONTS_CATEGORY_ID = -3;
+
+/** The Font style section: type text and copy it in a Unicode look-alike style. */
+export const FONTS_CATEGORY: Category = {
+  id: FONTS_CATEGORY_ID,
+  key: "fonts",
+  label: "Font style",
+  icon: "Aa",
+};
+
 export const NAV_CATEGORIES: Category[] = [
   FAVORITES_CATEGORY,
   MACROS_CATEGORY,
+  FONTS_CATEGORY,
   ...CATEGORIES,
 ];
 

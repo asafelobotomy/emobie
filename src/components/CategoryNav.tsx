@@ -101,6 +101,7 @@ export function CategoryNav({ categories, activeId, onSelect }: CategoryNavProps
             type="button"
             role="tab"
             className="category-btn"
+            data-key={category.key}
             title={category.label}
             aria-label={category.label}
             aria-selected={selected}
