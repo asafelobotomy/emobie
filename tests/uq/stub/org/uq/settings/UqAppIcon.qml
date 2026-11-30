@@ -1,3 +1,4 @@
+// uq-pagetest 1.0.0
 // Test stand-in for uQ Settings' UqAppIcon (uq_api = 2): no icon theme here, so it always shows
 // the letter tile; `plainName` follows the same rule as the real one.
 import QtQuick
