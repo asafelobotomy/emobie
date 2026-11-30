@@ -76,11 +76,7 @@ pub(super) const PACKAGE_MANAGER: &str =
 
 
 pub(super) fn which(bin: &str) -> bool {
-    Command::new("sh")
-        .args(["-c", &format!("command -v {bin} >/dev/null 2>&1")])
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+    crate::uq_fs::on_path(bin)
 }
 
 pub(crate) fn cache_dir() -> Result<PathBuf, String> {

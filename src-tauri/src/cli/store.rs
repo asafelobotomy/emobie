@@ -5,7 +5,6 @@
 use crate::prefs;
 use serde_json::{Map, Value};
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 /// Preferences hold macros too, but stay far below this.
@@ -81,24 +80,9 @@ fn write_atomic(path: &Path, body: &str) -> Result<(), String> {
         builder.mode(0o700);
     }
     builder.create(parent).map_err(|e| format!("could not create {}: {e}", parent.display()))?;
-    let tmp = path.with_extension(format!("json.{}.tmp", std::process::id()));
-    let mut opts = fs::OpenOptions::new();
-    opts.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        opts.mode(0o600);
-    }
-    let result = (|| -> std::io::Result<()> {
-        let mut file = opts.open(&tmp)?;
-        file.write_all(body.as_bytes())?;
-        file.sync_all()?;
-        fs::rename(&tmp, path)
-    })();
-    result.map_err(|e| {
-        let _ = fs::remove_file(&tmp);
-        format!("could not write {}: {e}", path.display())
-    })
+    // uQ's uq-fs: temp file, sync, rename, folder sync; only the owner may read it.
+    crate::uq_fs::write_atomic_mode(path, body.as_bytes(), 0o600)
+        .map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
 /// Saves `next` into the store (keeping any other top-level keys the file has) and refreshes
