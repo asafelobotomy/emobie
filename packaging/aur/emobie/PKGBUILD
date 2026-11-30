@@ -29,7 +29,7 @@ optdepends=(
   'noto-fonts: characters for every font style (script, fraktur, circled and the rest)'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('417507bc7148f77ccbc89e5a0bbae48a4267daa4b2ef512aae6d8b97dd586dfa')
+sha256sums=('7c878bbdcbb93b73612dc1c0a3a68f0d04fe4d6365a2d7edc9cd30878e9c6d0e')
 
 conflicts+=('uq<0.3.41')  # uq-compat: from uQ's compat/family.toml
 
