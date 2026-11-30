@@ -5,7 +5,8 @@ import type { PinCapability } from "../hooks/useAlwaysOnTop";
 import type { UpdateCheckResult } from "../hooks/useUpdateCheck";
 import type { LayoutMode, ScrollAxis } from "../hooks/useLayoutMode";
 import type { emobieEmoji, SkinTone } from "../data/loadEmojis";
-import { NAV_CATEGORIES } from "../data/loadEmojis";
+import { FONTS_CATEGORY_ID, NAV_CATEGORIES } from "../data/loadEmojis";
+import { useFontPad } from "../hooks/useFontPad";
 import { openReleasePage } from "../hooks/useUpdateCheck";
 import type {
   EmoticonStyle,
@@ -17,6 +18,7 @@ import type {
 import { Toolbar } from "./Toolbar";
 import { CategoryNav } from "./CategoryNav";
 import { EmojiGrid } from "./EmojiGrid";
+import { FontStylePanel } from "./FontStylePanel";
 import { MacroList } from "./MacroList";
 import { RecentStrip } from "./RecentStrip";
 import { FirstRunSetup } from "./FirstRunSetup";
@@ -149,6 +151,7 @@ export function AppShell(props: AppShellProps) {
     clearUsageStats,
     finishFirstRun,
   } = props;
+  const fontPad = useFontPad();
 
   return (
     <div className="app-shell" ref={rootRef}>
@@ -178,7 +181,14 @@ export function AppShell(props: AppShellProps) {
               setQuery("");
             }}
           />
-          {macrosMode ? (
+          {activeCategory === FONTS_CATEGORY_ID ? (
+            <FontStylePanel
+              pad={fontPad}
+              query={query}
+              flashKey={flashKey}
+              onCopy={onCopyMacro}
+            />
+          ) : macrosMode ? (
             <MacroList
               macros={visibleMacros}
               customMacros={prefs.macros}

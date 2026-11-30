@@ -1,0 +1,174 @@
+.font-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Always scroll vertically, as the macro list does. */
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.font-pad-field {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.font-pad-input {
+  display: block;
+  width: 100%;
+  min-height: 3.4rem;
+  resize: vertical;
+  padding: 8px 40px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 100ms ease-out;
+}
+
+.font-pad-input:focus {
+  border-color: var(--accent);
+}
+
+.font-pad-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.font-pad-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-muted);
+  transition:
+    background 100ms ease-out,
+    color 100ms ease-out,
+    transform 140ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.font-pad-copy:hover:not(:disabled) {
+  background: var(--bg-muted);
+  color: var(--ink);
+}
+
+.font-pad-copy:focus-visible,
+.font-style-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.font-pad-copy:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.font-pad-copy.copied {
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: scale(1.08);
+}
+
+.font-pad-preview {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background: var(--bg-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 6.5em;
+  overflow: auto;
+  flex: 0 0 auto;
+}
+
+.font-pad-hint {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+.font-style-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 5px;
+  align-content: start;
+}
+
+.font-style-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 7px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 70%, var(--accent-soft));
+  color: var(--ink);
+  transition:
+    background 100ms ease-out,
+    border-color 100ms ease-out;
+}
+
+.font-style-btn:hover,
+.font-style-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.font-style-sample {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.font-style-label {
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.font-style-btn[aria-pressed="true"] .font-style-label {
+  color: var(--accent);
+}
+
+.category-btn[data-key="fonts"] {
+  font-family: Georgia, "Noto Serif", "DejaVu Serif", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.app[data-compact="true"] .font-pad-input {
+  min-height: 2.6rem;
+  padding-block: 5px;
+  font-size: 0.92rem;
+}
+
+.app[data-compact="true"] .font-pad-hint {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .font-pad-copy,
+  .font-pad-input,
+  .font-style-btn {
+    transition: none;
+  }
+}
