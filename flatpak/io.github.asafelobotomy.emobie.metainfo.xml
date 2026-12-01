@@ -58,6 +58,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.10.1" date="2026-12-01">
+      <description>
+        <p>File writes and program lookups use the code shared by all uQ apps. No change in behaviour.</p>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-11-30">
       <description>
         <p>A new Font style section: type text, pick one of 30 styles and copy it. Macros get seven more styles too.</p>

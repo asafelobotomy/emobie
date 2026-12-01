@@ -15,6 +15,7 @@ mod uq_tokens;
 /// uQ's log format and crash records (uQ's `native/uq-diag`, vendored unchanged).
 #[rustfmt::skip]
 pub mod uq_diag;
+mod uq_fs; // uQ's native/uq-fs, vendored unchanged
 
 const FLATPAK_APP_ID: &str = "io.github.asafelobotomy.emobie";
 

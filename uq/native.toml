@@ -18,6 +18,10 @@ files = ["src/vendor/uq-tokens/uq-tokens.js"]
 version = "1.0.0"
 files = ["scripts/check-loc.sh"]
 
+[uq-fs]
+version = "1.0.0"
+files = ["src-tauri/src/uq_fs.rs"]
+
 [uq-pagetest]
 version = "1.0.0"
 dir = "tests/uq"

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-01
+
+### Changed
+
+- **File writes and program lookups come from uQ's shared kit.** The one-step file write (private files, mode 0600) and the "is this program on `PATH`" lookup now use uQ's `uq-fs` kit (`src-tauri/src/uq_fs.rs`, pinned in `uq/native.toml`), the same code the other uQ apps use. Nothing changes in how emobie looks or behaves.
+
 ## [0.10.0] - 2026-11-30
 
 ### Added
