@@ -1,3 +1,4 @@
+// uq-pagetest 1.0.0
 // A stand-in for the `ctx` uQ Settings gives a page (docs/settings-pages.md), for a page's own
 // QML tests. Answers come later (never during the call), as in Settings.
 //
@@ -25,6 +26,10 @@ QtObject {
     /// Command id -> the events ctx.command.stream delivers before the end (a list, or a
     /// function(args) returning one). The end is the id's entry in `commands`.
     property var events: ({})
+    /// Command ids whose answers are held back: run() keeps the callback in `held[id]` (the
+    /// newest one) for the test to call when it likes, to test what happens meanwhile.
+    property var hold: []
+    property var held: ({})
     /// What the page asked for, in order: ["run", id, args], ["stream", id, args], ["call", method, args, target],
     /// ["get", property, target], ["openApp", desktopId], ["watch", id], ["unwatch", handle].
     property var calls: []
@@ -55,6 +60,10 @@ QtObject {
         fake.calls.push(["run", id, args || []]);
         if (fake.confirmed.indexOf(id) >= 0 && !fake.confirms)
             return answer(callback, { error: "Cancelled", cancelled: true });
+        if (fake.hold.indexOf(id) >= 0) {
+            fake.held[id] = callback;
+            return;
+        }
         answer(callback, pick(fake.commands, id, args || [], { error: "unknown command" }));
     }
 

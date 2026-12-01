@@ -1,5 +1,6 @@
+// uq-pagetest 1.0.0
 // Test stand-in for uQ Settings' SettingsTab (uq_api = 2): one tab of a SettingsPage, its cards
-// in a column (Settings lays them out in two columns on a wide window).
+// in a column (Settings lays them out in a centred block of one or two columns on a wide window).
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
