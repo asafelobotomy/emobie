@@ -58,6 +58,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.1" date="2026-12-03">
+      <description>
+        <p>Builds from source again: the JavaScript Tauri API matches the app's Tauri version.</p>
+      </description>
+    </release>
     <release version="0.11.0" date="2026-12-03">
       <description>
         <p>Under uQ, headings use uQ's font too. emobie installs from the AUR only.</p>

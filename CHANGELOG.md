@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-03
+
+### Fixed
+
+- **Building from source works again.** 0.11.0's lockfile had `@tauri-apps/api` 2.13 while the app is
+  built with the `tauri` 2.12 crate, so `tauri build` stopped at its version check and the AUR
+  package (and the prebuilt `emobie-bin`) couldn't be built. The API is held at 2.12 until the crate
+  moves to 2.13.
+
 ## [0.11.0] - 2026-12-03
 
 ### Changed

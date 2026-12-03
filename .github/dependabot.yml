@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Must match the tauri crate's minor (src-tauri/Cargo.lock), or `tauri build` stops:
+      # move both together.
+      - dependency-name: "@tauri-apps/api"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:
