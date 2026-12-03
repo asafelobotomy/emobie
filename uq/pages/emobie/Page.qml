@@ -123,7 +123,7 @@ SettingsPage {
 
     function openEmobie() {
         if (page.ctx)
-            page.ctx.openApp("emobie.desktop", result => {
+            page.ctx.openApp("io.github.asafelobotomy.emobie.desktop", result => {
                 if (result && result.error)
                     page.setNote("open", String(result.error).slice(0, 200));
             });

@@ -21,6 +21,19 @@ fn other_command_lines_start_the_app() {
 }
 
 #[test]
+fn version_and_help_answer_without_starting_the_app() {
+    let (ok, v) = run_args(&["--version"]);
+    assert!(ok);
+    assert_eq!(v["version"], env!("CARGO_PKG_VERSION"));
+    let (out, _) = execute(&["-V".to_string()]).unwrap();
+    assert_eq!(out.text, format!("emobie {}", env!("CARGO_PKG_VERSION")));
+    for flag in ["--help", "-h"] {
+        let (out, _) = execute(&[flag.to_string()]).unwrap();
+        assert!(out.ok && out.text.starts_with("Usage: emobie"));
+    }
+}
+
+#[test]
 fn status_before_anything_is_saved_shows_defaults() {
     with_home("status0", |_| {
         let (ok, v) = run_json("status --json");

@@ -353,6 +353,15 @@ fn dispatch(args: &Args) -> Output {
 /// Runs a command line (without the program name) and returns its output and whether it was
 /// asked for as JSON. None when it isn't one of ours.
 fn execute(args: &[String]) -> Option<(Output, bool)> {
+    // Answered here, before the window (which needs a display) is started.
+    match args.first().map(String::as_str) {
+        Some("--version" | "-V") => {
+            let v = env!("CARGO_PKG_VERSION");
+            return Some((Output::ok(json!({"version": v}), format!("emobie {v}")), false));
+        }
+        Some("--help" | "-h") => return Some((Output::ok(json!({"usage": USAGE}), USAGE), false)),
+        _ => {}
+    }
     if !args.first().is_some_and(|a| COMMANDS.contains(&a.as_str())) {
         return None;
     }
