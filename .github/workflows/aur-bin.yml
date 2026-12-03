@@ -1,0 +1,34 @@
+name: AUR -bin
+
+# emobie-bin, the prebuilt AUR package: this release's own build of emobie, made by uQ's shared
+# workflow so installing or updating emobie compiles nothing (uQ's docs/aur-bin.md). The release
+# workflow calls it with its `aur` artifact. Run workflow on a released tag rebuilds it from the
+# AUR's PKGBUILD (a release made before this existed, or a pkgrel bump).
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      artifact:
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to build (vX.Y.Z).
+        required: true
+
+permissions: {}
+
+jobs:
+  bin:
+    permissions:
+      contents: write
+    uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@547cb4fff5d5cea7fb5ca5c8ffeecf66f222cf24 # main after uq#271
+    with:
+      package: emobie
+      tag: ${{ inputs.tag }}
+      uq-ref: 547cb4fff5d5cea7fb5ca5c8ffeecf66f222cf24
+      artifact: ${{ inputs.artifact }}

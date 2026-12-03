@@ -427,3 +427,13 @@ jobs:
           path: aur/
           include-hidden-files: true
           if-no-files-found: ignore
+
+  # emobie-bin: this release prebuilt for the AUR, from the `aur` artifact (aur-bin.yml).
+  bin:
+    needs: [prepare, aur]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/aur-bin.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+      artifact: aur
