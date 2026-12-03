@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-03
+
+### Fixed
+
+- **emobie appears once in app launchers.** The AUR package linked a second desktop entry,
+  `emobie.desktop`, to the real one, so app menus listed emobie twice (uQ hid the copy) and uQ
+  counted its launches under two names. The link is gone; emobie's window already matches
+  `io.github.asafelobotomy.emobie.desktop`. The "Open emobie" button on its uQ Settings page uses
+  that entry too.
+- **`emobie --version` and `emobie --help` answer in a terminal.** They started the app, and
+  without a display they ended in a crash message.
+
 ## [0.11.1] - 2026-12-03
 
 ### Fixed

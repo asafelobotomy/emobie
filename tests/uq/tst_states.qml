@@ -59,7 +59,7 @@ Item {
         function test_open_emobie_in_the_header_and_the_banner() {
             load();
             h.findNamed("open-emobie").clicked();
-            compare(h.fake.calls.filter(c => c[0] === "openApp"), [["openApp", "emobie.desktop"]]);
+            compare(h.fake.calls.filter(c => c[0] === "openApp"), [["openApp", "io.github.asafelobotomy.emobie.desktop"]]);
             h.fake.calls = [];
             h.findNamed("perm-open").clicked();
             compare(h.fake.calls.filter(c => c[0] === "openApp").length, 1);

@@ -58,6 +58,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.2" date="2026-12-03">
+      <description>
+        <p>emobie appears once in app launchers, and emobie --version and --help answer in a terminal.</p>
+      </description>
+    </release>
     <release version="0.11.1" date="2026-12-03">
       <description>
         <p>Builds from source again: the JavaScript Tauri API matches the app's Tauri version.</p>
