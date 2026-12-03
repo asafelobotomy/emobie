@@ -41,8 +41,8 @@ normalize_desktop_file() {
   local desktop="$1"
   [[ -f "$desktop" ]] || return 0
   if [[ ! -s "$desktop" ]] || ! grep -q '^Exec=' "$desktop" || grep -q '{{exec}}' "$desktop"; then
-    if [[ -f "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" ]]; then
-      install -Dm644 "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" "$desktop"
+    if [[ -f "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" ]]; then
+      install -Dm644 "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" "$desktop"
     elif ! grep -q '^Exec=' "$desktop"; then
       printf '\nExec=%s\n' "$APP_EXEC" >>"$desktop"
     fi
@@ -62,8 +62,8 @@ fix_desktop_dir() {
   if [[ ! -f "$canonical" ]]; then
     if [[ -f "$apps/emobie.desktop" && ! -L "$apps/emobie.desktop" ]]; then
       mv -f "$apps/emobie.desktop" "$canonical"
-    elif [[ -f "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" ]]; then
-      install -Dm644 "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" "$canonical"
+    elif [[ -f "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" ]]; then
+      install -Dm644 "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" "$canonical"
     else
       return 0
     fi
@@ -206,8 +206,8 @@ repack_deb() {
     done
     if [[ -f "$tmp/data/usr/share/applications/${ICON_ID}.desktop" ]]; then
       : # ok
-    elif [[ -f "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" ]]; then
-      install -Dm644 "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" \
+    elif [[ -f "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" ]]; then
+      install -Dm644 "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" \
         "$tmp/data/usr/share/applications/${ICON_ID}.desktop"
       ln -sfn "${ICON_ID}.desktop" \
         "$tmp/data/usr/share/applications/emobie.desktop"

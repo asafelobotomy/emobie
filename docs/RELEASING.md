@@ -1,5 +1,9 @@
 # Releasing
 
+Releases carry no packages any more: the AUR is the only install route, and an AUR install
+is pacman's to update (the in-app updater only says a new version is out). The signing setup
+below is kept for the updater code paths that installed release packages.
+
 ## Update signing key (one-time setup)
 
 The in-app updater installs packages as root (via `pkexec`) for deb/rpm

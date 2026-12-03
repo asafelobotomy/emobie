@@ -14,5 +14,6 @@
   --danger: var(--uq-error);
   --radius: var(--uq-radius);
   --font-ui: var(--uq-font-ui), "Ubuntu", "Segoe UI", "Noto Sans", sans-serif;
+  --font-brand: var(--uq-font-ui), "Ubuntu", "Segoe UI", "Noto Sans", sans-serif;
   --font-mono: var(--uq-font-mono), "Ubuntu Mono", ui-monospace, monospace;
 }

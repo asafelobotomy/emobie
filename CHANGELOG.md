@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
+### Changed
+
+- **Headings follow uQ's font.** Under uQ (with Settings → Theme on "System"), the tab names,
+  section titles and toolbar now use uQ's UI font like the rest of the window, instead of
+  emobie's own Ubuntu. Elsewhere emobie keeps Ubuntu.
+
+### Removed
+
+- **The AUR is the only install route.** Releases no longer build a `.deb`, `.rpm`, AppImage
+  or Flatpak; the `flatpak/` folder and its submodule are gone (the desktop entry and AppStream
+  metadata moved to `packaging/`).
+
 ## [0.10.1] - 2026-12-01
 
 ### Changed
