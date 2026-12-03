@@ -7,7 +7,7 @@ ICON_ID="io.github.asafelobotomy.emobie"
 APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN="${XDG_BIN_HOME:-$HOME/.local/bin}/emobie"
 
-install -Dm644 "$ROOT/flatpak/io.github.asafelobotomy.emobie.desktop" \
+install -Dm644 "$ROOT/packaging/io.github.asafelobotomy.emobie.desktop" \
   "$APP_DIR/applications/${ICON_ID}.desktop"
 sed -i "s|^Exec=.*|Exec=${BIN}|" "$APP_DIR/applications/${ICON_ID}.desktop"
 ln -sfn "${ICON_ID}.desktop" "$APP_DIR/applications/emobie.desktop"

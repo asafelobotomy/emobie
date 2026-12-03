@@ -33,23 +33,9 @@
 
 ## Install
 
-Grab the latest build from
-[**GitHub Releases**](https://github.com/asafelobotomy/emobie/releases/latest).
-
-| Format | Best for | How |
-|--------|----------|-----|
-| **Flatpak** | Sandboxed desktop install | `flatpak install --user emobie-*-x86_64.flatpak` — Auto-paste auto-installs the host helper |
-| **`.deb`** | Debian / Ubuntu / Mint / Pop | `sudo apt install ./emobie_*_amd64.deb` |
-| **`.rpm`** | Fedora / RHEL / openSUSE | `sudo dnf install ./emobie-*-1.x86_64.rpm` (openSUSE: `zypper install …`) |
-| **AppImage** | Portable / Arch / CachyOS | `chmod +x emobie_*.AppImage && ./emobie_*.AppImage` — Auto-paste auto-installs the host helper |
-
-Arch / CachyOS / Manjaro: install [`emobie` from the AUR](https://aur.archlinux.org/packages/emobie) (for example `paru -S emobie`); pacman then updates it. See [`docs/LINUX.md`](docs/LINUX.md).
-
-```bash
-# Flatpak (after downloading the release bundle)
-flatpak install --user emobie-*-x86_64.flatpak
-flatpak run io.github.asafelobotomy.emobie
-```
+emobie is packaged for Arch Linux (and CachyOS, Manjaro) on the AUR, the only install route:
+[`emobie`](https://aur.archlinux.org/packages/emobie), for example `paru -S emobie`; pacman then
+updates it. On uQ, Bindle installs it for you. See [`docs/LINUX.md`](docs/LINUX.md).
 
 App ID: `io.github.asafelobotomy.emobie`
 
@@ -64,7 +50,7 @@ Linux tray, pin, startup, and SELinux notes: [`docs/LINUX.md`](docs/LINUX.md).
 | **Catalog** | Full Unicode emoji set via emojibase, with categories and search (name, tags, shortcodes) |
 | **Favorites & recents** | Right-click to favorite; recent history with configurable size |
 | **Macros** | Custom trigger → expansion cards (+ to add), optional favorited-emoji shortcodes/emoticons, per-macro hotkeys, YAML import/export; deleted macros can be restored. `emobie macro …` from the command line |
-| **Updates** | Optional startup check; Settings can download and install the matching release asset (deb/rpm/AppImage/Flatpak) |
+| **Updates** | Optional startup check for a new release; pacman (the AUR package) installs it |
 | **Copy** | One-click clipboard copy; optional auto-paste when the host input helper is available |
 | **Font style** | Type text and copy it in one of 30 Unicode look-alike styles (bold, script, fraktur, circled, small caps, upside down…); the same styles can be set on a macro |
 | **Expand** | Opt-in as-you-type text expansion: type a trigger anywhere to replace it (one admin prompt for keyboard access — see [docs/MACROS.md](docs/MACROS.md)) |
@@ -140,50 +126,18 @@ To update, copy the new `uq-tokens.js` over it and update its pin in
 
 ## Build & package
 
-Prefer the packaged npm scripts so AppImage post-processing always runs
-(WebKit helpers, `Exec=`, `inputd-host-bundle.tgz`):
+The AUR package builds from source (`npm run tauri build -- --no-bundle`, then the helpers);
+see [`packaging/aur/emobie/PKGBUILD`](packaging/aur/emobie/PKGBUILD). For a local test build:
 
 ```bash
-npm run tauri:build
+cd packaging/aur/emobie && makepkg -si
 ```
 
-Artifacts land in `src-tauri/target/release/bundle/`.
-
-On Arch / CachyOS (and some other rolling distros), AppImage bundling needs
-`NO_STRIP=true` so linuxdeploy’s outdated `strip` doesn’t choke on `.relr.dyn`
-sections. If the linuxdeploy AppImage itself won’t run, also set
-`APPIMAGE_EXTRACT_AND_RUN=1` (already set by `tauri:build`).
-
-```bash
-# One format (always run the fix script after AppImage builds)
-npm run tauri build -- --bundles deb
-npm run tauri build -- --bundles rpm
-NO_STRIP=true APPIMAGE_EXTRACT_AND_RUN=1 npm run tauri build -- --bundles appimage \
-  && bash scripts/fix-linux-bundle-icons.sh
-
-# All three
-npm run tauri:build
-```
-
-### Flatpak (GitHub Releases — from a `.deb`)
-
-```bash
-npm run tauri build -- --bundles deb
-cp src-tauri/target/release/bundle/deb/*.deb flatpak/emobie.deb
-
-flatpak install -y flathub org.gnome.Platform//50 org.gnome.Sdk//50
-flatpak-builder --force-clean --user --repo=flatpak/repo flatpak/build-dir \
-  flatpak/io.github.asafelobotomy.emobie.deb.yml
-flatpak build-bundle flatpak/repo emobie.flatpak io.github.asafelobotomy.emobie
-flatpak install --user emobie.flatpak
-```
-
-A separate **source-build** manifest ([`flatpak/io.github.asafelobotomy.emobie.yml`](flatpak/io.github.asafelobotomy.emobie.yml)) is prepared for a future Flathub submission. Flathub listing is **deferred** until the checklist in [`docs/FLATHUB.md`](docs/FLATHUB.md) is green.
 ---
 
 ## Releases
 
-Tags matching `vX.Y.Z` run GitHub Actions to publish **`.deb`**, **`.rpm`**, **AppImage**, and **Flatpak**, with notes from [`CHANGELOG.md`](CHANGELOG.md).
+Tags matching `vX.Y.Z` run GitHub Actions to publish a release with notes from [`CHANGELOG.md`](CHANGELOG.md) and the AUR files (`aur` artifact).
 
 ```bash
 # Keep package.json, Cargo.toml, and tauri.conf.json versions in sync
@@ -199,16 +153,11 @@ Or run the **Release** workflow from the Actions tab.
 
 - Global shortcuts and tray icons can differ on Wayland vs X11 depending on your compositor. On **GNOME**, install an AppIndicator / KStatusNotifierItem extension for the tray ([details](docs/LINUX.md)).
 - Optional **auto-paste** injects a Ctrl+V via host `emobie-inputd` (see [docs/MACROS.md](docs/MACROS.md)); **Expand as you type** additionally reads the keyboard while on. Clipboard copy always works without the helper. Diagnose setup with `npm run verify:expand`.
-- Flatpak preferences live under
-  `~/.var/app/io.github.asafelobotomy.emobie/…`; native under
-  `~/.local/share/io.github.asafelobotomy.emobie/…` (older native builds used
-  `com.emobie.app`). A durable mirror at
-  `~/.local/share/emobie/preferences.json` keeps favorites/macros across both.
+- Preferences live under `~/.local/share/io.github.asafelobotomy.emobie/…` (older builds used
+  `com.emobie.app`), with a durable mirror at `~/.local/share/emobie/preferences.json`.
 - Under **uQ**, Super+. opens uQ's emoji search, so emobie's own summon hotkey stays off
   (emobie checks for `org.uq.Desktop1` on the session bus when it starts; macro hotkeys still
-  work). emobie's look follows uQ's theme while Settings → Theme is "System". Native packages
-  only: the Flatpak sandbox does not see uQ's bus name or theme file, so it keeps its own
-  hotkey and theme.
+  work). emobie's look follows uQ's theme while Settings → Theme is "System".
 - Pin is reliable on X11 and Plasma Wayland. On GNOME Wayland it needs a one-time shortcut
   setup (Settings → "Set up GNOME pin shortcut") since Mutter has no external always-on-top
   API — emobie binds GNOME's own unused `toggle-above` keybinding instead. Other Wayland

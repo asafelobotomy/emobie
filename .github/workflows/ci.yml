@@ -55,9 +55,6 @@ jobs:
       - name: Check inputd packaging maps
         run: bash scripts/check-inputd-packaging.sh
 
-      - name: Check Flatpak cargo sources match both lockfiles
-        run: python3 scripts/flatpak-cargo-sources.py --check flatpak/cargo-sources.json src-tauri/Cargo.lock crates/emobie-inputd/Cargo.lock
-
       - name: Check Tauri command ACL
         run: bash scripts/check-tauri-acl.sh
 

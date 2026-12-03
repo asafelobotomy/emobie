@@ -78,11 +78,5 @@ if grep -Ev '^[[:space:]]*(#|$)' "$ROOT/packaging/udev/98-emobie-keyboard-read.r
   exit 1
 fi
 
-# The host bundle must be built with explicit members, never ".", so member
-# names carry no "./" prefix (the app extracts by exact name).
-if grep -qE 'inputd-host-bundle\.tgz" -C "\$HOST" \.$' "$ROOT"/flatpak/*.yml; then
-  echo "a flatpak manifest builds inputd-host-bundle.tgz from '.' (members get a ./ prefix)" >&2
-  exit 1
-fi
 echo "inputd unit/udev/bundle checks OK"
 
