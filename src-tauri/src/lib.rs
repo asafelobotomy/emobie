@@ -1,7 +1,7 @@
 use tauri::{AppHandle, Manager, State, WindowEvent};
 
-mod autostart;
 pub mod cli;
+mod autostart;
 mod input_helper;
 mod pin;
 mod prefs;
@@ -65,10 +65,11 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
 
     if !allow_multiple {
-        let mut single =
-            tauri_plugin_single_instance::Builder::new().callback(|app, _argv, _cwd| {
+        let mut single = tauri_plugin_single_instance::Builder::new().callback(
+            |app, _argv, _cwd| {
                 tray::show_main_window(app);
-            });
+            },
+        );
         if std::env::var_os("FLATPAK_ID").is_some() {
             single = single.dbus_id(FLATPAK_APP_ID);
         }

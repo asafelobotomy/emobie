@@ -15,33 +15,16 @@ const MAX_TRIGGER_CHARS: usize = 256;
 const MAX_EXPANSION_BYTES: usize = 64 * 1024;
 
 pub enum Op {
-    Add {
-        trigger: String,
-        expansion: String,
-        hotkey: Option<String>,
-    },
-    Set {
-        id: String,
-        enabled: Option<bool>,
-        trigger: Option<String>,
-        expansion: Option<String>,
-        hotkey: Option<String>,
-    },
-    Remove {
-        id: String,
-    },
-    Restore {
-        id: String,
-    },
+    Add { trigger: String, expansion: String, hotkey: Option<String> },
+    Set { id: String, enabled: Option<bool>, trigger: Option<String>, expansion: Option<String>, hotkey: Option<String> },
+    Remove { id: String },
+    Restore { id: String },
     /// One deleted macro, or all of them (`id` None).
-    Purge {
-        id: Option<String>,
-    },
+    Purge { id: Option<String> },
 }
 
 fn has_control(s: &str) -> bool {
-    s.chars()
-        .any(|c| c <= '\u{1f}' || ('\u{7f}'..='\u{9f}').contains(&c))
+    s.chars().any(|c| c <= '\u{1f}' || ('\u{7f}'..='\u{9f}').contains(&c))
 }
 
 fn text(m: &Value, key: &str) -> String {
@@ -68,10 +51,7 @@ fn list_of(prefs: &Prefs, key: &str, unique_triggers: bool) -> Vec<Value> {
         .into_iter()
         .flatten()
         .filter(|m| m.is_object() && valid(m))
-        .filter(|m| {
-            seen_ids.insert(text(m, "id"))
-                && (!unique_triggers || seen_triggers.insert(text(m, "trigger").trim().to_string()))
-        })
+        .filter(|m| seen_ids.insert(text(m, "id")) && (!unique_triggers || seen_triggers.insert(text(m, "trigger").trim().to_string())))
         .cloned()
         .collect()
 }
@@ -83,9 +63,7 @@ pub fn macros(prefs: &Prefs) -> Vec<Value> {
 /// Newest deletion first.
 pub fn deleted(prefs: &Prefs) -> Vec<Value> {
     let mut items: Vec<Value> = list_of(prefs, "deletedMacros", false);
-    items.sort_by_key(|m| {
-        std::cmp::Reverse(m.get("deletedAt").and_then(Value::as_u64).unwrap_or(0))
-    });
+    items.sort_by_key(|m| std::cmp::Reverse(m.get("deletedAt").and_then(Value::as_u64).unwrap_or(0)));
     items.truncate(DELETED_MAX);
     items
 }
@@ -129,9 +107,7 @@ fn check_text(trigger: &str, expansion: &str) -> Result<(), String> {
         return Err("A trigger can't contain control characters.".into());
     }
     if trigger.chars().count() > MAX_TRIGGER_CHARS {
-        return Err(format!(
-            "A trigger is at most {MAX_TRIGGER_CHARS} characters."
-        ));
+        return Err(format!("A trigger is at most {MAX_TRIGGER_CHARS} characters."));
     }
     if expansion.is_empty() {
         return Err("A macro needs an expansion.".into());
@@ -140,10 +116,7 @@ fn check_text(trigger: &str, expansion: &str) -> Result<(), String> {
         return Err("An expansion can't contain a NUL character.".into());
     }
     if expansion.len() > MAX_EXPANSION_BYTES {
-        return Err(format!(
-            "An expansion is at most {} KiB.",
-            MAX_EXPANSION_BYTES / 1024
-        ));
+        return Err(format!("An expansion is at most {} KiB.", MAX_EXPANSION_BYTES / 1024));
     }
     Ok(())
 }
@@ -162,10 +135,7 @@ fn check_hotkey(prefs: &Prefs, list: &[Value], hotkey: &str, skip_id: &str) -> R
             && m.get("hotkey").and_then(Value::as_str) == Some(hotkey)
     });
     match clash {
-        Some(m) => Err(format!(
-            "That hotkey is already used by {}.",
-            text(m, "trigger").trim()
-        )),
+        Some(m) => Err(format!("That hotkey is already used by {}.", text(m, "trigger").trim())),
         None => Ok(()),
     }
 }
@@ -173,8 +143,7 @@ fn check_hotkey(prefs: &Prefs, list: &[Value], hotkey: &str, skip_id: &str) -> R
 fn new_id() -> String {
     // A random (v4) UUID, as the app makes with crypto.randomUUID().
     let mut b = [0u8; 16];
-    let ok = std::fs::File::open("/dev/urandom")
-        .and_then(|mut f| std::io::Read::read_exact(&mut f, &mut b));
+    let ok = std::fs::File::open("/dev/urandom").and_then(|mut f| std::io::Read::read_exact(&mut f, &mut b));
     if ok.is_err() {
         let n = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -185,14 +154,7 @@ fn new_id() -> String {
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;
     let h: String = b.iter().map(|x| format!("{x:02x}")).collect();
-    format!(
-        "{}-{}-{}-{}-{}",
-        &h[0..8],
-        &h[8..12],
-        &h[12..16],
-        &h[16..20],
-        &h[20..32]
-    )
+    format!("{}-{}-{}-{}-{}", &h[0..8], &h[8..12], &h[12..16], &h[16..20], &h[20..32])
 }
 
 fn put(prefs: &mut Prefs, key: &str, list: Vec<Value>) {
@@ -205,10 +167,7 @@ fn shown(m: &Value) -> String {
 
 fn expansion_detail(m: &Value) -> String {
     let e = text(m, "expansion");
-    let one: String = e
-        .chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
-        .collect();
+    let one: String = e.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     if one.chars().count() > 80 {
         format!("{}…", one.chars().take(80).collect::<String>())
     } else {
@@ -221,9 +180,7 @@ pub fn plan(prefs: &Prefs, op: &Op) -> Plan {
     match op {
         Op::Remove { id } => {
             let list = macros(prefs);
-            let Some(i) = position(&list, id) else {
-                return Plan::refuse("There is no such macro.");
-            };
+            let Some(i) = position(&list, id) else { return Plan::refuse("There is no such macro.") };
             Plan::new(
                 "1 macro moves to Deleted",
                 vec![Change {
@@ -247,11 +204,7 @@ pub fn plan(prefs: &Prefs, op: &Op) -> Plan {
                 return Plan::refuse("Nothing is deleted.");
             }
             Plan::new(
-                format!(
-                    "{} deleted macro{} removed for good",
-                    picked.len(),
-                    if picked.len() == 1 { "" } else { "s" }
-                ),
+                format!("{} deleted macro{} removed for good", picked.len(), if picked.len() == 1 { "" } else { "s" }),
                 picked
                     .iter()
                     .map(|m| Change {
@@ -284,11 +237,7 @@ pub fn plan(prefs: &Prefs, op: &Op) -> Plan {
 /// Does `op` on `prefs` and says what happened as `{summary, macro?}`.
 pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
     match op {
-        Op::Add {
-            trigger,
-            expansion,
-            hotkey,
-        } => {
+        Op::Add { trigger, expansion, hotkey } => {
             let trigger = trigger.trim();
             check_text(trigger, expansion)?;
             let mut list = macros(prefs);
@@ -310,27 +259,15 @@ pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
             put(prefs, "macros", list);
             Ok(json!({"summary": format!("Added {trigger}"), "macro": view(&m)}))
         }
-        Op::Set {
-            id,
-            enabled,
-            trigger,
-            expansion,
-            hotkey,
-        } => {
+        Op::Set { id, enabled, trigger, expansion, hotkey } => {
             let mut list = macros(prefs);
             let i = position(&list, id).ok_or("There is no such macro.")?;
             let mut m = list[i].clone();
             let own_id = text(&m, "id");
-            let trigger_new = trigger
-                .as_deref()
-                .map(|t| t.trim().to_string())
-                .unwrap_or_else(|| shown(&m));
+            let trigger_new = trigger.as_deref().map(|t| t.trim().to_string()).unwrap_or_else(|| shown(&m));
             let expansion_new = expansion.clone().unwrap_or_else(|| text(&m, "expansion"));
             check_text(&trigger_new, &expansion_new)?;
-            if list
-                .iter()
-                .any(|o| text(o, "id") != own_id && text(o, "trigger").trim() == trigger_new)
-            {
+            if list.iter().any(|o| text(o, "id") != own_id && text(o, "trigger").trim() == trigger_new) {
                 return Err("Another macro already uses this trigger.".into());
             }
             let obj = m.as_object_mut().unwrap();
@@ -341,10 +278,7 @@ pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
             }
             if let Some(h) = hotkey {
                 let h = h.trim();
-                obj.insert(
-                    "hotkey".into(),
-                    if h.is_empty() { Value::Null } else { json!(h) },
-                );
+                obj.insert("hotkey".into(), if h.is_empty() { Value::Null } else { json!(h) });
             }
             // A hotkey is checked after every change that could make it collide: a new one, or
             // switching the macro back on.
@@ -355,10 +289,7 @@ pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
                     check_hotkey(prefs, &list, &h, &own_id)?;
                 }
             }
-            let summary = match (
-                enabled,
-                trigger.is_some() || expansion.is_some() || hotkey.is_some(),
-            ) {
+            let summary = match (enabled, trigger.is_some() || expansion.is_some() || hotkey.is_some()) {
                 (Some(true), false) => format!("Turned on {trigger_new}"),
                 (Some(false), false) => format!("Turned off {trigger_new}"),
                 _ => format!("Saved {trigger_new}"),
@@ -371,9 +302,7 @@ pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
             let mut list = macros(prefs);
             let i = position(&list, id).ok_or("There is no such macro.")?;
             let mut gone = list.remove(i);
-            gone.as_object_mut()
-                .unwrap()
-                .insert("deletedAt".into(), json!(now_ms));
+            gone.as_object_mut().unwrap().insert("deletedAt".into(), json!(now_ms));
             let mut bin: Vec<Value> = deleted(prefs)
                 .into_iter()
                 .filter(|m| text(m, "id") != text(&gone, "id"))
@@ -389,10 +318,7 @@ pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
             let i = position(&bin, id).ok_or("There is no such deleted macro.")?;
             let mut list = macros(prefs);
             let mut back = bin[i].clone();
-            if list
-                .iter()
-                .any(|m| text(m, "trigger").trim() == shown(&back))
-            {
+            if list.iter().any(|m| text(m, "trigger").trim() == shown(&back)) {
                 return Err(format!("Another macro already uses {}.", shown(&back)));
             }
             if list.len() >= MAX_MACROS {
@@ -427,9 +353,7 @@ pub fn apply(prefs: &mut Prefs, op: &Op, now_ms: u64) -> Result<Value, String> {
                 None => (Vec::new(), bin.len()),
             };
             put(prefs, "deletedMacros", keep);
-            Ok(
-                json!({"summary": format!("Removed {n} deleted macro{} for good", if n == 1 { "" } else { "s" }), "removed": n}),
-            )
+            Ok(json!({"summary": format!("Removed {n} deleted macro{} for good", if n == 1 { "" } else { "s" }), "removed": n}))
         }
     }
 }

@@ -21,11 +21,7 @@ pub struct Loaded {
 /// Where the app's own store is: the first of the native, legacy-free host and Flatpak paths
 /// that exists, else the native one (so a first write creates it where the app will look).
 pub fn primary_path() -> Option<PathBuf> {
-    let candidates = [
-        prefs::store_path(),
-        prefs::host_store_path(),
-        prefs::flatpak_store_path(),
-    ];
+    let candidates = [prefs::store_path(), prefs::host_store_path(), prefs::flatpak_store_path()];
     candidates
         .iter()
         .flatten()
@@ -40,13 +36,9 @@ fn read_json(path: &Path) -> Result<Option<Value>, String> {
         Err(_) => return Ok(None),
     };
     if !meta.is_file() || meta.len() > MAX_BYTES {
-        return Err(format!(
-            "{} is not a readable preferences file",
-            path.display()
-        ));
+        return Err(format!("{} is not a readable preferences file", path.display()));
     }
-    let raw =
-        fs::read_to_string(path).map_err(|e| format!("could not read {}: {e}", path.display()))?;
+    let raw = fs::read_to_string(path).map_err(|e| format!("could not read {}: {e}", path.display()))?;
     if raw.trim().is_empty() {
         return Ok(None);
     }
@@ -66,25 +58,16 @@ fn prefs_of(root: &Value) -> Prefs {
 pub fn load() -> Result<Loaded, String> {
     if let Some(path) = primary_path() {
         if let Some(root) = read_json(&path)? {
-            return Ok(Loaded {
-                prefs: prefs_of(&root),
-                path: Some(path),
-            });
+            return Ok(Loaded { prefs: prefs_of(&root), path: Some(path) });
         }
     }
     if let Some(path) = prefs::durable_path() {
         if let Some(root) = read_json(&path)? {
             // The mirror is a hint for a fresh store: reading is fine, the next write recreates it.
-            return Ok(Loaded {
-                prefs: prefs_of(&root),
-                path: Some(path),
-            });
+            return Ok(Loaded { prefs: prefs_of(&root), path: Some(path) });
         }
     }
-    Ok(Loaded {
-        prefs: Prefs::new(),
-        path: None,
-    })
+    Ok(Loaded { prefs: Prefs::new(), path: None })
 }
 
 fn write_atomic(path: &Path, body: &str) -> Result<(), String> {
@@ -96,9 +79,7 @@ fn write_atomic(path: &Path, body: &str) -> Result<(), String> {
         use std::os::unix::fs::DirBuilderExt;
         builder.mode(0o700);
     }
-    builder
-        .create(parent)
-        .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
+    builder.create(parent).map_err(|e| format!("could not create {}: {e}", parent.display()))?;
     // uQ's uq-fs: temp file, sync, rename, folder sync; only the owner may read it.
     crate::uq_fs::write_atomic_mode(path, body.as_bytes(), 0o600)
         .map_err(|e| format!("could not write {}: {e}", path.display()))
@@ -143,8 +124,7 @@ mod tests {
     #[test]
     fn save_writes_the_store_and_the_mirror_and_keeps_other_keys() {
         with_home("save", |home| {
-            let store =
-                home.join(".local/share/io.github.asafelobotomy.emobie/emobie-preferences.json");
+            let store = home.join(".local/share/io.github.asafelobotomy.emobie/emobie-preferences.json");
             fs::create_dir_all(store.parent().unwrap()).unwrap();
             fs::write(&store, r#"{"preferences":{"theme":"dark"},"other":1}"#).unwrap();
 
@@ -169,8 +149,7 @@ mod tests {
     #[test]
     fn a_broken_store_is_an_error_not_an_empty_reset() {
         with_home("broken", |home| {
-            let store =
-                home.join(".local/share/io.github.asafelobotomy.emobie/emobie-preferences.json");
+            let store = home.join(".local/share/io.github.asafelobotomy.emobie/emobie-preferences.json");
             fs::create_dir_all(store.parent().unwrap()).unwrap();
             fs::write(&store, "{not json").unwrap();
             assert!(load().is_err());

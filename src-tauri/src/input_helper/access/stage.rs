@@ -69,7 +69,8 @@ done
 
 /// Standard base64 (RFC 4648, padded) for the `STAGE_AND_RUN` payload.
 fn base64(bytes: &[u8]) -> String {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const ALPHABET: &[u8; 64] =
+        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
         let n = chunk
@@ -138,13 +139,9 @@ fn run_pkexec(
     with_session_env(&mut cmd);
     // pkexec scrubs the environment; the script resolves the invoking user
     // from PKEXEC_UID.
-    cmd.stdin(if stdin.is_some() {
-        Stdio::piped()
-    } else {
-        Stdio::null()
-    })
-    .stdout(Stdio::piped())
-    .stderr(Stdio::piped());
+    cmd.stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     let launch_error = |e: std::io::Error| {
         if flatpak {
             format!("flatpak-spawn --host failed ({e}). {}", host_setup_hint())
@@ -240,10 +237,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("emobie-stage-run-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let script = STAGE_AND_RUN
-            .replace(
-                "dir=/usr/local/share/emobie",
-                &format!("dir='{}'", dir.display()),
-            )
+            .replace("dir=/usr/local/share/emobie", &format!("dir='{}'", dir.display()))
             .replace("\"$dir/setup-input-access.sh\" \"$@\"", "echo ran \"$@\"");
         let payload: String = STAGED_FILES
             .iter()
@@ -255,18 +249,10 @@ mod tests {
             .stdout(Stdio::piped())
             .spawn()
             .unwrap();
-        child
-            .stdin
-            .take()
-            .unwrap()
-            .write_all(payload.as_bytes())
-            .unwrap();
+        child.stdin.take().unwrap().write_all(payload.as_bytes()).unwrap();
         let out = child.wait_with_output().unwrap();
         assert!(out.status.success());
-        assert_eq!(
-            String::from_utf8_lossy(&out.stdout).trim(),
-            "ran --keyboard-read on"
-        );
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "ran --keyboard-read on");
         for (bytes, mode, rel) in STAGED_FILES {
             let path = dir.join(rel);
             assert_eq!(std::fs::read(&path).unwrap(), bytes, "{rel}");
@@ -283,27 +269,16 @@ mod tests {
         use std::process::{Command, Stdio};
 
         let dir = std::env::temp_dir().join(format!("emobie-stage-esc-{}", std::process::id()));
-        let script = STAGE_AND_RUN.replace(
-            "dir=/usr/local/share/emobie",
-            &format!("dir='{}'", dir.display()),
-        );
-        for line in [
-            "../evil 644 eA==\n",
-            "/etc/evil 644 eA==\n",
-            "ok 4755 eA==\n",
-        ] {
+        let script = STAGE_AND_RUN
+            .replace("dir=/usr/local/share/emobie", &format!("dir='{}'", dir.display()));
+        for line in ["../evil 644 eA==\n", "/etc/evil 644 eA==\n", "ok 4755 eA==\n"] {
             let mut child = Command::new("sh")
                 .args(["-c", &script, "emobie-grant"])
                 .stdin(Stdio::piped())
                 .stderr(Stdio::null())
                 .spawn()
                 .unwrap();
-            child
-                .stdin
-                .take()
-                .unwrap()
-                .write_all(line.as_bytes())
-                .unwrap();
+            child.stdin.take().unwrap().write_all(line.as_bytes()).unwrap();
             assert!(!child.wait().unwrap().success(), "{line:?} must be refused");
         }
         let _ = std::fs::remove_dir_all(&dir);
@@ -329,15 +304,8 @@ mod tests {
             .lines()
             .filter(|l| !l.trim_start().starts_with('#') && !l.trim().is_empty())
             .collect();
-        assert!(
-            active
-                .iter()
-                .all(|l| !l.contains("GROUP=") && !l.contains("MODE=")),
-            "{active:?}"
-        );
-        assert!(active
-            .iter()
-            .any(|l| l.contains("setfacl -m g:emobie-input:r")));
+        assert!(active.iter().all(|l| !l.contains("GROUP=") && !l.contains("MODE=")), "{active:?}");
+        assert!(active.iter().any(|l| l.contains("setfacl -m g:emobie-input:r")));
     }
 
     #[test]

@@ -7,10 +7,7 @@ use serde_json::{json, Value};
 pub enum Kind {
     Bool,
     Enum(&'static [&'static str]),
-    Int {
-        min: i64,
-        max: i64,
-    },
+    Int { min: i64, max: i64 },
     Hotkey,
     /// A list of app classes (strings), edited with `config add|remove`.
     Apps,
@@ -44,12 +41,7 @@ pub const MAX_EXCLUDED_APP_LEN: usize = 128;
 
 macro_rules! s {
     ($key:literal, $kind:expr, $default:expr) => {
-        Setting {
-            key: $key,
-            kind: $kind,
-            default: || json!($default),
-            readonly: None,
-        }
+        Setting { key: $key, kind: $kind, default: || json!($default), readonly: None }
     };
 }
 
@@ -58,11 +50,7 @@ pub fn all() -> Vec<Setting> {
     vec![
         s!("theme", Enum(&["system", "light", "dark"]), "system"),
         s!("emojiSize", Enum(&["sm", "md", "lg"]), "md"),
-        s!(
-            "sortBy",
-            Enum(&["default", "name", "type", "dateAdded", "uses"]),
-            "default"
-        ),
+        s!("sortBy", Enum(&["default", "name", "type", "dateAdded", "uses"]), "default"),
         s!("skinTone", Int { min: 0, max: 5 }, 0),
         s!("recentMax", Int { min: 8, max: 96 }, 32),
         s!("hotkey", Hotkey, "Control+Shift+Space"),
@@ -82,14 +70,8 @@ pub fn all() -> Vec<Setting> {
             "auto"
         ),
         s!("expandExcludedApps", Apps, DEFAULT_EXCLUDED_APPS),
-        Setting {
-            readonly: Some(NEEDS_APP),
-            ..s!("autoPasteOnCopy", Bool, false)
-        },
-        Setting {
-            readonly: Some(NEEDS_APP),
-            ..s!("expandAsYouType", Bool, false)
-        },
+        Setting { readonly: Some(NEEDS_APP), ..s!("autoPasteOnCopy", Bool, false) },
+        Setting { readonly: Some(NEEDS_APP), ..s!("expandAsYouType", Bool, false) },
     ]
 }
 
@@ -115,29 +97,14 @@ pub fn valid_hotkey(raw: &str) -> bool {
     }
     let named = matches!(
         *key,
-        "Space"
-            | "Up"
-            | "Down"
-            | "Left"
-            | "Right"
-            | "Esc"
-            | "Enter"
-            | "Tab"
-            | "Backspace"
-            | "Delete"
-            | "Home"
-            | "End"
-            | "PageUp"
-            | "PageDown"
-            | "Insert"
+        "Space" | "Up" | "Down" | "Left" | "Right" | "Esc" | "Enter" | "Tab" | "Backspace"
+            | "Delete" | "Home" | "End" | "PageUp" | "PageDown" | "Insert"
     ) || (key.len() >= 2
         && key.starts_with('F')
         && key[1..].parse::<u8>().is_ok_and(|n| (1..=24).contains(&n)));
     let single = key.chars().count() == 1 && key.chars().all(|c| c.is_ascii_alphanumeric());
     if single {
-        return mods
-            .iter()
-            .any(|m| matches!(*m, "Control" | "Alt" | "Meta"));
+        return mods.iter().any(|m| matches!(*m, "Control" | "Alt" | "Meta"));
     }
     named
 }
@@ -160,19 +127,12 @@ pub fn parse(setting: &Setting, raw: &str) -> Result<Value, String> {
             if allowed.contains(&raw) {
                 Ok(json!(raw))
             } else {
-                Err(format!(
-                    "{} is one of {}, not \"{raw}\"",
-                    setting.key,
-                    allowed.join(", ")
-                ))
+                Err(format!("{} is one of {}, not \"{raw}\"", setting.key, allowed.join(", ")))
             }
         }
         Kind::Int { min, max } => match raw.parse::<i64>() {
             Ok(n) if (*min..=*max).contains(&n) => Ok(json!(n)),
-            _ => Err(format!(
-                "{} is a whole number from {min} to {max}, not \"{raw}\"",
-                setting.key
-            )),
+            _ => Err(format!("{} is a whole number from {min} to {max}, not \"{raw}\"", setting.key)),
         },
         Kind::Hotkey => {
             if valid_hotkey(raw) {
@@ -184,10 +144,7 @@ pub fn parse(setting: &Setting, raw: &str) -> Result<Value, String> {
                 ))
             }
         }
-        Kind::Apps => Err(format!(
-            "{} is a list: use config add or config remove",
-            setting.key
-        )),
+        Kind::Apps => Err(format!("{} is a list: use config add or config remove", setting.key)),
     }
 }
 
@@ -196,9 +153,7 @@ fn is_valid(setting: &Setting, value: &Value) -> bool {
     match (&setting.kind, value) {
         (Kind::Bool, Value::Bool(_)) => true,
         (Kind::Enum(allowed), Value::String(s)) => allowed.contains(&s.as_str()),
-        (Kind::Int { min, max }, v) => v
-            .as_f64()
-            .is_some_and(|n| n >= *min as f64 && n <= *max as f64),
+        (Kind::Int { min, max }, v) => v.as_f64().is_some_and(|n| n >= *min as f64 && n <= *max as f64),
         (Kind::Hotkey, Value::String(s)) => !s.trim().is_empty(),
         (Kind::Apps, Value::Array(_)) => true,
         _ => false,
@@ -224,13 +179,8 @@ pub fn clean_apps(value: &Value) -> Vec<String> {
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
     for item in value.as_array().into_iter().flatten() {
-        let Some(app) = item.as_str().map(str::trim) else {
-            continue;
-        };
-        if app.is_empty()
-            || app.chars().count() > MAX_EXCLUDED_APP_LEN
-            || !seen.insert(app.to_lowercase())
-        {
+        let Some(app) = item.as_str().map(str::trim) else { continue };
+        if app.is_empty() || app.chars().count() > MAX_EXCLUDED_APP_LEN || !seen.insert(app.to_lowercase()) {
             continue;
         }
         out.push(app.to_string());
@@ -286,10 +236,7 @@ mod tests {
         assert!(valid_hotkey("Control+Shift+Space"));
         assert!(valid_hotkey("Alt+F4"));
         assert!(valid_hotkey("Control+E"));
-        assert!(
-            !valid_hotkey("Shift+E"),
-            "a letter needs Control, Alt or Meta"
-        );
+        assert!(!valid_hotkey("Shift+E"), "a letter needs Control, Alt or Meta");
         assert!(!valid_hotkey("E"));
         assert!(!valid_hotkey("Control+Control+E"));
         assert!(!valid_hotkey("Ctrl+E"));

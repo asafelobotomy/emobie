@@ -48,8 +48,8 @@ pub struct InputHelperStatus {
 pub struct InputMatch {
     pub trigger: String,
     pub expansion: String,
-    #[serde(default = "default_mode")]
-    pub mode: String,
+  #[serde(default = "default_mode")]
+  pub mode: String,
 }
 
 fn default_mode() -> String {

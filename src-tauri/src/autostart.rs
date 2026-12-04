@@ -194,9 +194,7 @@ pub fn repair_stale_autostart() {
         return;
     }
     let Ok(path) = desktop_path() else { return };
-    let Ok(contents) = fs::read_to_string(&path) else {
-        return;
-    };
+    let Ok(contents) = fs::read_to_string(&path) else { return };
     let Some(program) = contents
         .lines()
         .find_map(|l| l.strip_prefix("Exec="))
@@ -268,7 +266,8 @@ fn set_via_background_portal(enabled: bool) -> Result<(), String> {
             .map_err(|e| format!("Background portal denied: {e}"))?;
         if enabled && !response.auto_start() {
             return Err(
-                "Autostart was not granted by the desktop portal. Check Settings → Apps.".into(),
+                "Autostart was not granted by the desktop portal. Check Settings → Apps."
+                    .into(),
             );
         }
         Ok(())
@@ -339,14 +338,8 @@ mod tests {
 
     #[test]
     fn finds_the_program_an_exec_line_starts() {
-        assert_eq!(
-            exec_program("\"/home/a b/emobie\"").as_deref(),
-            Some("/home/a b/emobie")
-        );
-        assert_eq!(
-            exec_program("/usr/bin/emobie --x").as_deref(),
-            Some("/usr/bin/emobie")
-        );
+        assert_eq!(exec_program("\"/home/a b/emobie\"").as_deref(), Some("/home/a b/emobie"));
+        assert_eq!(exec_program("/usr/bin/emobie --x").as_deref(), Some("/usr/bin/emobie"));
         assert_eq!(
             exec_program("env APPIMAGE_EXTRACT_AND_RUN=1 \"/h/e.AppImage\"").as_deref(),
             Some("/h/e.AppImage")

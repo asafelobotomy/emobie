@@ -81,13 +81,9 @@ pub fn native_inject_pin_toggle() -> Result<(), String> {
     match catch_unwind(AssertUnwindSafe(|| {
         let mut enigo = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
         for key in [Key::Control, Key::Alt, Key::Meta] {
-            enigo
-                .key(key, Direction::Press)
-                .map_err(|e| e.to_string())?;
+            enigo.key(key, Direction::Press).map_err(|e| e.to_string())?;
         }
-        let typed = enigo
-            .key(Key::F12, Direction::Click)
-            .map_err(|e| e.to_string());
+        let typed = enigo.key(Key::F12, Direction::Click).map_err(|e| e.to_string());
         for key in [Key::Meta, Key::Alt, Key::Control] {
             let _ = enigo.key(key, Direction::Release);
         }

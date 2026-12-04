@@ -7,12 +7,18 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
+
 fn bundled_tarball_paths() -> Vec<PathBuf> {
     let mut paths = Vec::new();
     if let Ok(appdir) = std::env::var("APPDIR") {
-        paths.push(PathBuf::from(appdir).join("usr/share/emobie/inputd-host-bundle.tgz"));
+        paths.push(
+            PathBuf::from(appdir)
+                .join("usr/share/emobie/inputd-host-bundle.tgz"),
+        );
     }
-    paths.push(PathBuf::from("/app/share/emobie/inputd-host-bundle.tgz"));
+    paths.push(PathBuf::from(
+        "/app/share/emobie/inputd-host-bundle.tgz",
+    ));
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             paths.push(dir.join("usr/share/emobie/inputd-host-bundle.tgz"));
@@ -105,16 +111,19 @@ fn host_mtime(path: &Path) -> Option<SystemTime> {
     }
     let path_str = path.to_string_lossy();
     let output = Command::new("flatpak-spawn")
-        .args(["--host", "stat", "-c", "%Y", path_str.as_ref()])
+        .args([
+            "--host",
+            "stat",
+            "-c",
+            "%Y",
+            path_str.as_ref(),
+        ])
         .output()
         .ok()?;
     if !output.status.success() {
         return None;
     }
-    let secs: u64 = String::from_utf8_lossy(&output.stdout)
-        .trim()
-        .parse()
-        .ok()?;
+    let secs: u64 = String::from_utf8_lossy(&output.stdout).trim().parse().ok()?;
     Some(SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(secs))
 }
 

@@ -143,7 +143,8 @@ static VERSION_CHECKED: AtomicBool = AtomicBool::new(false);
 fn helper_outdated(resp: &DaemonResponse) -> bool {
     match resp.version.as_deref() {
         Some(running) => {
-            super::super::bootstrap::version_lt(running, env!("CARGO_PKG_VERSION")).unwrap_or(false)
+            super::super::bootstrap::version_lt(running, env!("CARGO_PKG_VERSION"))
+                .unwrap_or(false)
         }
         None => true,
     }
