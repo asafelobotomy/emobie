@@ -13,5 +13,5 @@ You can expect an acknowledgement within a few days.
   the last gtk3-rs release, which pins it), so there is no version to move to until Tauri
   leaves GTK 3. Neither emobie nor any crate in its dependency tree uses `VariantStrIter` or
   `Variant::array_iter_str` (checked 2026-12-04 by searching every crate in `Cargo.lock`), so
-  the faulty code is never run. The Dependabot alert is dismissed as "vulnerable code is not
-  used"; check again when Tauri's GTK stack changes.
+  the faulty code is never run. The Dependabot alert fits "vulnerable code is not
+  actually used"; check again when Tauri's GTK stack changes.
