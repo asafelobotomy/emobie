@@ -30,19 +30,18 @@ good** removes one, or all of them. The same lists are on the uQ Settings page a
 
 ## Layers
 
-| Layer | What | Flatpak |
-|-------|------|---------|
-| A | Macros UI, favorite emoji macros, YAML, hotkeys, clipboard copy | Fully supported |
-| B | Auto-paste after copy (Ctrl+V + clipboard restore) | Needs host `emobie-inputd` |
-| C | Expand as you type (trigger matching) | Needs host `emobie-inputd` + opt-in keyboard read |
+| Layer | What | Needs |
+|-------|------|-------|
+| A | Macros UI, favorite emoji macros, YAML, hotkeys, clipboard copy | Nothing extra |
+| B | Auto-paste after copy (Ctrl+V + clipboard restore) | `emobie-inputd` |
+| C | Expand as you type (trigger matching) | `emobie-inputd` + opt-in keyboard read |
 
 Layers B and C use separate permissions: B only needs `/dev/uinput` **write**;
 C additionally needs keyboard **read**, granted only when you turn it on and
 removed with **Remove keyboard access**.
 
-Flathub builds do **not** request `--device=input`. The UI talks to a socket at
-`$XDG_RUNTIME_DIR/emobie/emobie-inputd.sock` when the helper is installed on the
-host.
+The UI talks to the helper over a socket at
+`$XDG_RUNTIME_DIR/emobie/emobie-inputd.sock`.
 
 ## Auto-start (recommended)
 
@@ -50,11 +49,9 @@ On first launch emobie opens a short setup dialog to start the input helper
 and optionally grant paste access (Skip is fine). The helper runs as a
 **systemd --user** service (same user as your desktop session — never root).
 
-### User-local install (fallback)
+### User-local install (source builds)
 
-AppImage and Flatpak install the host helper automatically when you enable
-**Auto-paste on copy** (or finish first-run setup). Use the script only for
-from-source builds or when auto-bootstrap fails:
+The package installs the helper. For a from-source build, use the script:
 
 ```bash
 bash packaging/install-inputd-user.sh
@@ -65,9 +62,9 @@ emobie also calls `input_helper_ensure_started` on every launch so the helper
 is up for paste. Enabling **Auto-paste on copy** grants paste-injection access
 with one Polkit prompt when missing and restarts the helper.
 
-### Distro / .deb package
+### The package
 
-The emobie `.deb` ships:
+The `emobie` (or `emobie-bin`) package ships:
 
 - `/usr/bin/emobie-inputd`
 - `/usr/lib/systemd/user/emobie-inputd.service`
@@ -105,12 +102,11 @@ On Wayland/Plasma, a synthetic Ctrl+V (kernel virtual keyboard via
 available, else arboard's native Wayland clipboard. Compositor “virtual
 keyboard” protocols are often missing; X11/XTest alone does not reach native
 Wayland apps. Grant's udev rule covers `uinput` for every package channel
-(`.deb` / `.rpm` / Arch / AppImage / Flatpak host helper).
+(the package and source builds alike).
 
 **Clipboard restore** after paste is **off by default** (Settings → Restore clipboard
 after paste). Leaving it off avoids a common Plasma race where a delayed restore
-wipes the next copy. `wl-clipboard` is **recommended** (deb/rpm `Recommends`,
-Arch `optdepends`) — when present, paste verifies readiness against a separate
+wipes the next copy. `wl-clipboard` is **recommended** (the package's `optdepends`) — when present, paste verifies readiness against a separate
 `wl-paste` process (a real compositor round trip) instead of only arboard's
 in-process self-check, so install it for the most reliable Wayland paste.
 
@@ -140,16 +136,11 @@ Group membership grants `/dev/uinput` write access (paste injection).
 bash scripts/verify-expand-setup.sh
 ```
 
-Under Flatpak or AppImage, enabling Auto-paste stages the host helper
-(`~/.local/bin/emobie-inputd`) and Grant runs host Polkit against
-`setup-input-access.sh`. If Grant still fails, run on the host:
+If Grant fails in a source build, run:
 
 ```bash
 pkexec /usr/local/share/emobie/setup-input-access.sh
 ```
-
-Only use `bash packaging/install-inputd-user.sh` as a fallback when auto-bootstrap
-cannot find the bundled host tarball.
 
 **Pin:** always-on-top uses GTK keep-above (works on X11) and, on Plasma
 Wayland, KWin `keepAbove`. Other Wayland compositors may ignore pin.
@@ -182,8 +173,7 @@ Packaging assets:
 
 ## Security
 
-Prefer the dedicated helper over granting the Flatpak sandbox raw input
-devices. Do not run `emobie-inputd` as root or expose a world-writable socket.
+Do not run `emobie-inputd` as root or expose a world-writable socket.
 
 ### Threat model
 
@@ -205,9 +195,8 @@ off on machines other people log in to.
 **Polkit / root:** paste access setup runs once via `pkexec`, and only ever runs
 root-owned inputs: either the package's `/usr/share/emobie/setup-input-access.sh`
 or a copy staged to `/usr/local/share/emobie/`. The staged script, udev rule,
-polkit policy and SELinux module are the exact bytes **embedded in the emobie
-binary at build time** (never read from `~/.local/share/emobie`, the AppImage
-mount, or any other user-writable path), and the root script refuses to run if
+and polkit policy are the exact bytes **embedded in the emobie
+binary at build time** (never read from `~/.local/share/emobie` or any other user-writable path), and the root script refuses to run if
 it or its directory is not root-owned. Re-running Grant also replaces an
 outdated installed udev rule; the app treats a rule that differs from the
 shipped one as "not configured".
@@ -248,8 +237,7 @@ Turning it on runs Grant with `--keyboard-read on`, which installs
 touchscreens — device ownership is untouched, so the `input` group (used by
 other tools) keeps its access. A user ACL is applied immediately so no
 re-login is needed. Needs the `acl` package (`setfacl`). **Remove keyboard
-access** runs `--keyboard-read off`, deleting the rule and both ACLs. On
-SELinux the module allows reading `event_device_t`.
+access** runs `--keyboard-read off`, deleting the rule and both ACLs.
 
 ### Where it stays quiet
 
@@ -276,7 +264,6 @@ SELinux the module allows reading `event_device_t`.
 | GNOME Wayland | Supported; layout switching followed live |
 | Plasma Wayland | Supported; layout switching followed live; excluded apps not detectable |
 | Sway / Hyprland / COSMIC / other Wayland | Supported via evdev + uinput; layout from `XKB_DEFAULT_*` / `localectl` |
-| Flatpak | Supported through the host helper (sandbox never gets `--device=input`) |
 | Immutable distros | Needs writable `/etc/udev/rules.d` for Grant |
 
 ## Known limitations

@@ -16,7 +16,6 @@ pub fn offline_status(detail: &str) -> InputHelperStatus {
         can_inject: false,
         can_listen: false,
         detail: detail.to_string(),
-        flatpak: false,
         access_configured: false,
         keyboard_read_configured: false,
         suppress_jobs: None,
@@ -32,7 +31,6 @@ fn status_from_resp(resp: DaemonResponse) -> InputHelperStatus {
         can_inject: resp.can_inject,
         can_listen: resp.can_listen,
         detail: resp.detail,
-        flatpak: false,
         access_configured: false,
         keyboard_read_configured: false,
         suppress_jobs: resp.suppress_jobs,
@@ -164,9 +162,6 @@ pub fn inject_paste() -> Result<(), String> {
         Ok(resp) if resp.ok => Ok(()),
         Ok(resp) => Err(resp.error.unwrap_or(resp.detail)),
         Err(_) => {
-            if std::env::var_os("FLATPAK_ID").is_some() {
-                return Err("emobie-inputd required inside Flatpak".into());
-            }
             native_inject_paste()
         }
     }
@@ -183,9 +178,6 @@ pub fn inject_pin_toggle() -> Result<(), String> {
         Ok(resp) if resp.ok => Ok(()),
         Ok(resp) => Err(resp.error.unwrap_or(resp.detail)),
         Err(_) => {
-            if std::env::var_os("FLATPAK_ID").is_some() {
-                return Err("emobie-inputd required inside Flatpak".into());
-            }
             native_inject_pin_toggle()
         }
     }

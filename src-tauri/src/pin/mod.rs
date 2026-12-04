@@ -1,7 +1,7 @@
 //! Always-on-top / pin helpers.
 //!
 //! GTK `set_keep_above` works on X11. On Wayland it is often a no-op; on Plasma
-//! we set KWin `keepAbove` via a short script (host `qdbus` under Flatpak). On
+//! we set KWin `keepAbove` via a short script (over the session bus). On
 //! GNOME Wayland there is no external API for this at all (Mutter only exposes
 //! `make_above`/`unmake_above` to code running inside the Shell process) — see
 //! `linux::gnome` for the workaround: binding Mutter's own unused `toggle-above`
@@ -46,8 +46,7 @@ pub async fn apply_window_pin(app: AppHandle, pinned: bool) -> Result<PinApplyRe
     .map_err(|err| err.to_string())?
 }
 
-/// Async: probing the compositor shells out (gsettings, via flatpak-spawn in
-/// Flatpak) or makes D-Bus calls to KWin.
+/// Async: probing the compositor shells out (gsettings) or makes D-Bus calls to KWin.
 #[tauri::command]
 pub async fn pin_capability() -> PinCapability {
     tauri::async_runtime::spawn_blocking(pin_capability_blocking)

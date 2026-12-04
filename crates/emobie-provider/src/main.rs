@@ -28,9 +28,18 @@ fn idle() -> Duration {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
-    if std::env::args().nth(1).is_some_and(|a| a == "--version") {
-        println!("emobie-provider {}", env!("CARGO_PKG_VERSION"));
-        return ExitCode::SUCCESS;
+    match std::env::args().nth(1).as_deref() {
+        Some("--version" | "-V") => {
+            println!("emobie-provider {}", env!("CARGO_PKG_VERSION"));
+            return ExitCode::SUCCESS;
+        }
+        Some("--help" | "-h") => {
+            println!("Usage: emobie-provider [--version]\n");
+            println!("Serves emobie's emoji search to uQ's launcher on the session bus.");
+            println!("The bus starts it when the launcher opens; it exits when idle.");
+            return ExitCode::SUCCESS;
+        }
+        _ => {}
     }
     let path = Catalog::default_path();
     let catalog = match Catalog::load(&path) {

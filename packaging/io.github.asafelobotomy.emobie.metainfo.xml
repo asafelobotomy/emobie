@@ -58,6 +58,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.4" date="2026-12-04">
+      <description>
+        <p>The AppImage and Flatpak helper installer and the SELinux module are removed; a helper left running from before an update is restarted.</p>
+      </description>
+    </release>
     <release version="0.11.3" date="2026-12-04">
       <description>
         <p>The update notice points at your system updates instead of offering an install that could not work.</p>
