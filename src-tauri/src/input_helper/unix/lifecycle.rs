@@ -56,13 +56,6 @@ fn try_systemctl_start() -> bool {
         || systemctl_user(&["start", "emobie-inputd.service"])
 }
 
-/// Best-effort restart after package/helper refresh (also used by updates).
-pub fn try_restart_inputd_unit() -> bool {
-    systemctl_user(&["daemon-reload"]);
-    systemctl_user(&["try-restart", "emobie-inputd.service"])
-        || systemctl_user(&["restart", "emobie-inputd.service"])
-}
-
 fn trusted_inputd_paths() -> Vec<PathBuf> {
     let mut paths = vec![PathBuf::from("/usr/bin/emobie-inputd")];
     if let Ok(home) = std::env::var("HOME") {

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-04
+
+### Changed
+
+- **The update notice only tells you.** emobie is installed from the AUR, so a newer version
+  arrives with your system updates. The notice now says so and offers the release page; the
+  "install" button that could never work on a packaged copy is gone.
+
+- Preferences no longer mentions Flatpak, which emobie is not shipped as.
+
+### Removed
+
+- The in-app installer for AppImage, deb and rpm builds, which emobie no longer ships, with its
+  signing key and two crates only it used (`minisign-verify`, `sha2`).
+
+### Fixed
+
+- `docs/LINUX.md` and `docs/RELEASING.md` described release files and a signing step that no
+  longer exist.
+
 ## [0.11.2] - 2026-12-03
 
 ### Fixed

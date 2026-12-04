@@ -313,21 +313,6 @@ pub fn try_bootstrap_host_helper() -> bool {
     false
 }
 
-/// Force re-bootstrap from the newest bundled tarball (used after app updates).
-pub fn refresh_host_helper() -> bool {
-    for path in bundled_tarball_paths() {
-        if path.is_file() && install_from_tarball(&path) {
-            return host_helper_installed();
-        }
-    }
-    for dir in bundled_loose_paths() {
-        if dir.is_dir() && install_from_loose_dir(&dir) {
-            return host_helper_installed();
-        }
-    }
-    false
-}
-
 #[cfg(test)]
 mod tests {
     use super::{parse_semver, version_lt};

@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use super::{InputHelperStatus, InputMatch};
 
-pub use lifecycle::{ensure_started, restart_helper, try_restart_inputd_unit};
+pub use lifecycle::{ensure_started, restart_helper};
 pub use socket::{request, DaemonResponse};
 
 pub fn offline_status(detail: &str) -> InputHelperStatus {

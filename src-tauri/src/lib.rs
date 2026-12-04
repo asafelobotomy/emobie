@@ -135,7 +135,6 @@ pub fn run() {
             input_helper::input_helper_set_keyboard_read,
             updates::check_for_updates,
             updates::open_release_page,
-            updates::apply_update,
             prefs::load_preference_snapshots,
             prefs::save_durable_preferences,
             uq_desktop::uq_desktop_active,

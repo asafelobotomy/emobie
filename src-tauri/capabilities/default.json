@@ -25,7 +25,6 @@
     "allow-tray-status",
     "allow-check-for-updates",
     "allow-open-release-page",
-    "allow-apply-update",
     "allow-release-single-instance-lock",
     "allow-quit-app",
     "allow-load-preference-snapshots",
