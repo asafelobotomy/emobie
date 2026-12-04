@@ -116,7 +116,9 @@ fn check_for_updates_blocking() -> UpdateCheckResult {
         detail: if !newer {
             format!("Up to date (v{current})")
         } else if kind == InstallKind::System {
-            format!("Update available: v{latest} — update it with your package manager")
+            format!(
+                "Update available: v{latest}. It arrives with your system updates: run bindleup, or your AUR helper."
+            )
         } else {
             format!("Update available: v{latest}")
         },

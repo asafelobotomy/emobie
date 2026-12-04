@@ -87,8 +87,7 @@ export function SettingsLifecycleHints({
         </p>
       ) : null}
       <p className="settings-hint settings-hint-block">
-        Flatpak prefers the Background portal for startup; native installs use
-        XDG autostart. See docs/LINUX.md.
+        Launch on startup uses your desktop's autostart folder.
       </p>
     </>
   );
