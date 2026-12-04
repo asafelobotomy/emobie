@@ -56,13 +56,6 @@ fn try_systemctl_start() -> bool {
         || systemctl_user(&["start", "emobie-inputd.service"])
 }
 
-/// Best-effort restart after package/helper refresh (also used by updates).
-pub fn try_restart_inputd_unit() -> bool {
-    systemctl_user(&["daemon-reload"]);
-    systemctl_user(&["try-restart", "emobie-inputd.service"])
-        || systemctl_user(&["restart", "emobie-inputd.service"])
-}
-
 fn trusted_inputd_paths() -> Vec<PathBuf> {
     let mut paths = vec![PathBuf::from("/usr/bin/emobie-inputd")];
     if let Ok(home) = std::env::var("HOME") {
@@ -150,8 +143,7 @@ static VERSION_CHECKED: AtomicBool = AtomicBool::new(false);
 fn helper_outdated(resp: &DaemonResponse) -> bool {
     match resp.version.as_deref() {
         Some(running) => {
-            super::super::bootstrap::version_lt(running, env!("CARGO_PKG_VERSION"))
-                .unwrap_or(false)
+            super::super::bootstrap::version_lt(running, env!("CARGO_PKG_VERSION")).unwrap_or(false)
         }
         None => true,
     }

@@ -208,8 +208,7 @@ fn setup_tray_tauri(app: &tauri::App) -> tauri::Result<()> {
 
     let show_item = MenuItem::with_id(app, "show", "Show emobie", true, None::<&str>)?;
     let hide_item = MenuItem::with_id(app, "hide", "Hide", true, None::<&str>)?;
-    let pin_item =
-        MenuItem::with_id(app, "pin", "Toggle pin above windows", true, None::<&str>)?;
+    let pin_item = MenuItem::with_id(app, "pin", "Toggle pin above windows", true, None::<&str>)?;
     let sep_top = PredefinedMenuItem::separator(app)?;
     let sep_bottom = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;

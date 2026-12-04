@@ -21,7 +21,8 @@ pub(super) const TAR_MEMBERS: &[&str] = &[
 /// every extraction fail. Members are matched by exact name, so the bundle must
 /// be built with explicit members (no `./` prefix): see scripts/stage-inputd.sh.
 pub(super) fn tar_extract_args(dest: &Path) -> Vec<std::ffi::OsString> {
-    let mut args: Vec<std::ffi::OsString> = vec!["xzf".into(), "-".into(), "-C".into(), dest.into()];
+    let mut args: Vec<std::ffi::OsString> =
+        vec!["xzf".into(), "-".into(), "-C".into(), dest.into()];
     args.push("--no-overwrite-dir".into());
     args.extend(TAR_MEMBERS.iter().map(|m| std::ffi::OsString::from(*m)));
     args
@@ -77,7 +78,8 @@ mod tests {
     /// and extracts it with the argument list the app really uses.
     #[test]
     fn bundle_extracts_with_real_tar() {
-        let root = std::env::temp_dir().join(format!("emobie-bootstrap-tar-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("emobie-bootstrap-tar-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let stage = root.join("stage");
         let out = root.join("out");

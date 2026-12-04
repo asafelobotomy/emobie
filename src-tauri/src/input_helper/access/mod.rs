@@ -19,10 +19,7 @@ pub fn with_flatpak_flag(mut status: InputHelperStatus) -> InputHelperStatus {
     status.flatpak = in_flatpak();
     status.access_configured = permanent_access_configured();
     status.keyboard_read_configured = keyboard_read_configured();
-    if !status.daemon
-        && status.flatpak
-        && !status.detail.contains("Flatpak needs a host helper")
-    {
+    if !status.daemon && status.flatpak && !status.detail.contains("Flatpak needs a host helper") {
         status.detail = format!(
             "{} Enable Expand to install the host helper automatically.",
             status.detail
@@ -56,9 +53,10 @@ pub fn run_access_setup() -> Result<InputHelperStatus, String> {
 (run Grant again, install the acl package for setfacl, or log out/in so group emobie-input applies)."
             .into();
     } else if status.daemon && !status.can_inject {
-        status.detail = "Helper running but text injection is unavailable (need /dev/uinput on Wayland). \
+        status.detail =
+            "Helper running but text injection is unavailable (need /dev/uinput on Wayland). \
 Run Grant or log out/in after setup-input-access.sh."
-            .into();
+                .into();
     } else if status.daemon {
         status.detail = "Helper restarted but keyboard devices are still closed. \
 If session ACLs failed, log out/in once so the emobie-input group applies."

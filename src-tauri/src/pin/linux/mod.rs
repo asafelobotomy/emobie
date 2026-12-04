@@ -2,9 +2,9 @@ use super::{PinApplyResult, PinCapability};
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
-use tauri::WebviewWindow;
 use std::thread;
 use std::time::Duration;
+use tauri::WebviewWindow;
 
 pub(super) mod gnome;
 
@@ -233,7 +233,9 @@ fn plasma_keep_above(pinned: bool) -> Result<(), String> {
     // Inside Flatpak our PID is namespaced (e.g. 2) and never equals the host
     // PID KWin sees, so match the Wayland app id instead.
     let matcher = if in_flatpak() {
-        format!(r#"w.desktopFileName === "{FLATPAK_APP_ID}" || w.resourceClass === "{FLATPAK_APP_ID}""#)
+        format!(
+            r#"w.desktopFileName === "{FLATPAK_APP_ID}" || w.resourceClass === "{FLATPAK_APP_ID}""#
+        )
     } else {
         format!("w.pid === {}", std::process::id())
     };
@@ -276,7 +278,14 @@ for (const w of wins) {{
     zbus::block_on(async {
         let conn = kwin_bus().await?;
         let unload = &(plugin,);
-        let _ = kwin_call::<_, bool>(&conn, "/Scripting", "org.kde.kwin.Scripting", "unloadScript", unload).await;
+        let _ = kwin_call::<_, bool>(
+            &conn,
+            "/Scripting",
+            "org.kde.kwin.Scripting",
+            "unloadScript",
+            unload,
+        )
+        .await;
         let id: i32 = kwin_call(
             &conn,
             "/Scripting",
@@ -287,7 +296,14 @@ for (const w of wins) {{
         .await?;
         let script_path = format!("/Scripting/Script{id}");
         kwin_call::<_, ()>(&conn, &script_path, "org.kde.kwin.Script", "run", &()).await?;
-        let _ = kwin_call::<_, bool>(&conn, "/Scripting", "org.kde.kwin.Scripting", "unloadScript", unload).await;
+        let _ = kwin_call::<_, bool>(
+            &conn,
+            "/Scripting",
+            "org.kde.kwin.Scripting",
+            "unloadScript",
+            unload,
+        )
+        .await;
         Ok(())
     })
 }

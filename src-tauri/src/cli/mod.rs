@@ -51,7 +51,12 @@ struct Args {
 const VALUE_FLAGS: [&str; 4] = ["enabled", "trigger", "expansion", "hotkey"];
 
 fn parse_args(args: &[String]) -> Result<Args, String> {
-    let mut out = Args { words: vec![], flags: HashMap::new(), json: false, dry_run: false };
+    let mut out = Args {
+        words: vec![],
+        flags: HashMap::new(),
+        json: false,
+        dry_run: false,
+    };
     let mut it = args.iter();
     let mut only_words = false;
     while let Some(arg) = it.next() {
@@ -96,11 +101,19 @@ struct Output {
 
 impl Output {
     fn ok(json: Value, text: impl Into<String>) -> Self {
-        Self { json, text: text.into(), ok: true }
+        Self {
+            json,
+            text: text.into(),
+            ok: true,
+        }
     }
     fn fail(error: impl Into<String>) -> Self {
         let error = error.into();
-        Self { json: json!({"ok": false, "error": error}), text: error, ok: false }
+        Self {
+            json: json!({"ok": false, "error": error}),
+            text: error,
+            ok: false,
+        }
     }
 }
 
@@ -151,8 +164,16 @@ fn mutate(
     if args.dry_run {
         let p = plan(&loaded.prefs);
         let mut text = Vec::new();
-        text.push(if p.would_refuse { format!("Would refuse: {}", p.reason) } else { p.summary.clone() });
-        text.extend(p.changes.iter().map(|c| format!("  [{}] {} — {}", c.group, c.label, c.detail)));
+        text.push(if p.would_refuse {
+            format!("Would refuse: {}", p.reason)
+        } else {
+            p.summary.clone()
+        });
+        text.extend(
+            p.changes
+                .iter()
+                .map(|c| format!("  [{}] {} — {}", c.group, c.label, c.detail)),
+        );
         return Output::ok(p.to_json(), text.join("\n"));
     }
     let mut prefs = loaded.prefs;
@@ -220,8 +241,14 @@ fn config(args: &Args) -> Output {
                     "set" => settings::parse(&setting, &words[3]),
                     _ => {
                         let app = words[3].trim().to_string();
-                        if app.is_empty() || app.chars().count() > settings::MAX_EXCLUDED_APP_LEN || app.chars().any(char::is_control) {
-                            return Err("An app name is 1 to 128 characters, with no control characters.".into());
+                        if app.is_empty()
+                            || app.chars().count() > settings::MAX_EXCLUDED_APP_LEN
+                            || app.chars().any(char::is_control)
+                        {
+                            return Err(
+                                "An app name is 1 to 128 characters, with no control characters."
+                                    .into(),
+                            );
                         }
                         let mut list: Vec<String> = settings::clean_apps(&now);
                         let at = list.iter().position(|a| a.eq_ignore_ascii_case(&app));
@@ -230,7 +257,10 @@ fn config(args: &Args) -> Output {
                                 return Err(format!("{app} is already in the list."));
                             }
                             if list.len() >= settings::MAX_EXCLUDED_APPS {
-                                return Err(format!("The list holds at most {} apps.", settings::MAX_EXCLUDED_APPS));
+                                return Err(format!(
+                                    "The list holds at most {} apps.",
+                                    settings::MAX_EXCLUDED_APPS
+                                ));
                             }
                             list.push(app);
                         } else {
@@ -258,11 +288,15 @@ fn config(args: &Args) -> Output {
                 prefs.insert(key.into(), value.clone());
                 // The app keeps no more recents than the limit allows.
                 if key == "recentMax" {
-                    if let (Some(Value::Array(r)), Some(n)) = (prefs.get_mut("recents"), value.as_u64()) {
+                    if let (Some(Value::Array(r)), Some(n)) =
+                        (prefs.get_mut("recents"), value.as_u64())
+                    {
                         r.truncate(n as usize);
                     }
                 }
-                Ok(json!({"summary": format!("{key} is now {value}"), "key": key, "value": value, "previous": previous}))
+                Ok(
+                    json!({"summary": format!("{key} is now {value}"), "key": key, "value": value, "previous": previous}),
+                )
             });
             if key == "launchOnStartup" && out.ok && !args.dry_run {
                 return apply_autostart(out);
@@ -276,10 +310,17 @@ fn config(args: &Args) -> Output {
 /// The window registers launch-on-startup when it runs; the window may not run before the next
 /// login, so a change from here (uQ's Settings page) registers it at once too.
 fn apply_autostart(mut out: Output) -> Output {
-    let Some(on) = out.json["value"].as_bool() else { return out };
+    let Some(on) = out.json["value"].as_bool() else {
+        return out;
+    };
     if let Err(e) = crate::autostart::set_launch_on_startup_now(on) {
-        out.json["warning"] = json!(format!("Saved, but the startup entry couldn't be changed: {e}"));
-        out.text = format!("{}\nwarning: the startup entry couldn't be changed: {e}", out.text);
+        out.json["warning"] = json!(format!(
+            "Saved, but the startup entry couldn't be changed: {e}"
+        ));
+        out.text = format!(
+            "{}\nwarning: the startup entry couldn't be changed: {e}",
+            out.text
+        );
     }
     out
 }
@@ -291,10 +332,21 @@ fn macro_cmd(args: &Args) -> Output {
         "list" | "deleted" => {
             return match store::load() {
                 Ok(l) => {
-                    let views = if sub == "list" { macros::macro_views(&l.prefs) } else { macros::deleted_views(&l.prefs) };
+                    let views = if sub == "list" {
+                        macros::macro_views(&l.prefs)
+                    } else {
+                        macros::deleted_views(&l.prefs)
+                    };
                     let text = views
                         .iter()
-                        .map(|m| format!("{}  {}  {}", m["id"].as_str().unwrap_or(""), m["trigger"].as_str().unwrap_or(""), m["expansion"].as_str().unwrap_or("")))
+                        .map(|m| {
+                            format!(
+                                "{}  {}  {}",
+                                m["id"].as_str().unwrap_or(""),
+                                m["trigger"].as_str().unwrap_or(""),
+                                m["expansion"].as_str().unwrap_or("")
+                            )
+                        })
                         .collect::<Vec<_>>()
                         .join("\n");
                     let key = if sub == "list" { "macros" } else { "deleted" };
@@ -317,9 +369,17 @@ fn macro_cmd(args: &Args) -> Output {
             };
             let (trigger, expansion, hotkey) = (flag("trigger"), flag("expansion"), flag("hotkey"));
             if enabled.is_none() && trigger.is_none() && expansion.is_none() && hotkey.is_none() {
-                return Err("nothing to change: give --enabled, --trigger, --expansion or --hotkey".into());
+                return Err(
+                    "nothing to change: give --enabled, --trigger, --expansion or --hotkey".into(),
+                );
             }
-            Ok(Op::Set { id: w[2].clone(), enabled, trigger, expansion, hotkey })
+            Ok(Op::Set {
+                id: w[2].clone(),
+                enabled,
+                trigger,
+                expansion,
+                hotkey,
+            })
         }),
         "remove" => need(args, 3, "a macro").map(|w| Op::Remove { id: w[2].clone() }),
         "restore" => need(args, 3, "a deleted macro").map(|w| Op::Restore { id: w[2].clone() }),
@@ -327,14 +387,20 @@ fn macro_cmd(args: &Args) -> Output {
             if args.flags.contains_key("all") {
                 Ok(Op::Purge { id: None })
             } else {
-                need(args, 3, "a deleted macro, or --all").map(|w| Op::Purge { id: Some(w[2].clone()) })
+                need(args, 3, "a deleted macro, or --all").map(|w| Op::Purge {
+                    id: Some(w[2].clone()),
+                })
             }
         }
         other => Err(format!("unknown macro command \"{other}\"")),
     };
     match op {
         Err(e) => Output::fail(e),
-        Ok(op) => mutate(args, |p| macros::plan(p, &op), |p| macros::apply(p, &op, now_ms())),
+        Ok(op) => mutate(
+            args,
+            |p| macros::plan(p, &op),
+            |p| macros::apply(p, &op, now_ms()),
+        ),
     }
 }
 
@@ -357,7 +423,10 @@ fn execute(args: &[String]) -> Option<(Output, bool)> {
     match args.first().map(String::as_str) {
         Some("--version" | "-V") => {
             let v = env!("CARGO_PKG_VERSION");
-            return Some((Output::ok(json!({"version": v}), format!("emobie {v}")), false));
+            return Some((
+                Output::ok(json!({"version": v}), format!("emobie {v}")),
+                false,
+            ));
         }
         Some("--help" | "-h") => return Some((Output::ok(json!({"usage": USAGE}), USAGE), false)),
         _ => {}

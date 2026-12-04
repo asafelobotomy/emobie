@@ -52,8 +52,14 @@ fn config_set_saves_validates_and_resets() {
         let (ok, v) = run_json("config set theme dark --json");
         assert!(ok, "{v}");
         assert_eq!(v["previous"], "system");
-        assert_eq!(run_json("status --json").1["config"]["theme"]["value"], "dark");
-        assert_eq!(run_json("status --json").1["config"]["theme"]["saved"], true);
+        assert_eq!(
+            run_json("status --json").1["config"]["theme"]["value"],
+            "dark"
+        );
+        assert_eq!(
+            run_json("status --json").1["config"]["theme"]["saved"],
+            true
+        );
 
         let (ok, v) = run_json("config set theme blue --json");
         assert!(!ok);
@@ -68,11 +74,20 @@ fn config_set_saves_validates_and_resets() {
         assert!(ok);
         assert_eq!(plan["would_refuse"], false);
         assert_eq!(plan["changes"][0]["detail"], "\"dark\" → \"light\"");
-        assert_eq!(run_json("status --json").1["config"]["theme"]["value"], "dark");
-        assert_eq!(run_json("config set theme blue --dry-run --json").1["would_refuse"], true);
+        assert_eq!(
+            run_json("status --json").1["config"]["theme"]["value"],
+            "dark"
+        );
+        assert_eq!(
+            run_json("config set theme blue --dry-run --json").1["would_refuse"],
+            true
+        );
 
         assert!(run_json("config reset theme --json").0);
-        assert_eq!(run_json("status --json").1["config"]["theme"]["value"], "system");
+        assert_eq!(
+            run_json("status --json").1["config"]["theme"]["value"],
+            "system"
+        );
     });
 }
 
@@ -81,10 +96,19 @@ fn a_smaller_recent_limit_trims_the_recents() {
     with_home("recents", |_| {
         let mut p = Prefs::new();
         p.insert("recentMax".into(), json!(32));
-        p.insert("recents".into(), json!((0..20).map(|n| format!("e{n}")).collect::<Vec<_>>()));
+        p.insert(
+            "recents".into(),
+            json!((0..20).map(|n| format!("e{n}")).collect::<Vec<_>>()),
+        );
         store::save(&p).unwrap();
         assert!(run_json("config set recentMax 8 --json").0);
-        assert_eq!(store::load().unwrap().prefs["recents"].as_array().unwrap().len(), 8);
+        assert_eq!(
+            store::load().unwrap().prefs["recents"]
+                .as_array()
+                .unwrap()
+                .len(),
+            8
+        );
     });
 }
 
@@ -94,9 +118,15 @@ fn the_excluded_apps_list_is_edited_with_add_and_remove() {
         let (ok, _) = run_json("config add expandExcludedApps mything --json");
         assert!(ok);
         let (_, v) = run_json("status --json");
-        let list = v["config"]["expandExcludedApps"]["value"].as_array().unwrap().clone();
+        let list = v["config"]["expandExcludedApps"]["value"]
+            .as_array()
+            .unwrap()
+            .clone();
         assert!(list.contains(&json!("mything")) && list.contains(&json!("keepassxc")));
-        assert!(!run_json("config add expandExcludedApps MYTHING --json").0, "no case-insensitive duplicates");
+        assert!(
+            !run_json("config add expandExcludedApps MYTHING --json").0,
+            "no case-insensitive duplicates"
+        );
         assert!(run_json("config remove expandExcludedApps mything --json").0);
         assert!(!run_json("config remove expandExcludedApps mything --json").0);
         assert!(!run_json("config set expandExcludedApps a --json").0);
@@ -106,18 +136,39 @@ fn the_excluded_apps_list_is_edited_with_add_and_remove() {
 #[test]
 fn macros_go_through_add_edit_delete_restore_and_purge() {
     with_home("macros", |_| {
-        let (ok, v) = run_args(&["macro", "add", "--json", ".sig", "Best regards", "--hotkey", "Control+Alt+S"]);
+        let (ok, v) = run_args(&[
+            "macro",
+            "add",
+            "--json",
+            ".sig",
+            "Best regards",
+            "--hotkey",
+            "Control+Alt+S",
+        ]);
         assert!(ok, "{v}");
         let id = v["macro"]["id"].as_str().unwrap().to_string();
-        assert!(!run_args(&["macro", "add", "--json", ".sig", "again"]).0, "same trigger");
+        assert!(
+            !run_args(&["macro", "add", "--json", ".sig", "again"]).0,
+            "same trigger"
+        );
 
         let (ok, _) = run_args(&["macro", "set", "--json", "--enabled", "false", &id]);
         assert!(ok);
-        assert_eq!(run_json("macro list --json").1["macros"][0]["enabled"], false);
+        assert_eq!(
+            run_json("macro list --json").1["macros"][0]["enabled"],
+            false
+        );
 
         let (_, plan) = run_args(&["macro", "remove", "--dry-run", "--json", &id]);
         assert_eq!(plan["changes"][0]["reversible"], true);
-        assert_eq!(run_json("macro list --json").1["macros"].as_array().unwrap().len(), 1, "a plan changes nothing");
+        assert_eq!(
+            run_json("macro list --json").1["macros"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1,
+            "a plan changes nothing"
+        );
 
         assert!(run_args(&["macro", "remove", "--json", &id]).0);
         let (_, st) = run_json("status --json");
@@ -127,14 +178,22 @@ fn macros_go_through_add_edit_delete_restore_and_purge() {
 
         assert!(run_args(&["macro", "restore", "--json", &id]).0);
         assert_eq!(run_json("macro deleted --json").1["deleted"], json!([]));
-        assert_eq!(run_json("macro list --json").1["macros"][0]["expansion"], "Best regards");
+        assert_eq!(
+            run_json("macro list --json").1["macros"][0]["expansion"],
+            "Best regards"
+        );
 
-        assert!(run_args(&["macro", "remove", "--json", ".sig"]).0, "a trigger names a macro too");
+        assert!(
+            run_args(&["macro", "remove", "--json", ".sig"]).0,
+            "a trigger names a macro too"
+        );
         let (_, plan) = run_args(&["macro", "purge", "--all", "--dry-run", "--json"]);
         assert_eq!(plan["changes"][0]["reversible"], false);
         assert!(run_args(&["macro", "purge", "--all", "--json"]).0);
         assert_eq!(run_json("macro deleted --json").1["deleted"], json!([]));
-        assert!(run_args(&["macro", "purge", "--all", "--dry-run", "--json"]).1["would_refuse"] == true);
+        assert!(
+            run_args(&["macro", "purge", "--all", "--dry-run", "--json"]).1["would_refuse"] == true
+        );
     });
 }
 
@@ -142,7 +201,8 @@ fn macros_go_through_add_edit_delete_restore_and_purge() {
 fn macros_and_the_durable_mirror_stay_in_step() {
     with_home("mirror", |home| {
         assert!(run_args(&["macro", "add", "--json", ".a", "A"]).0);
-        let mirror = std::fs::read_to_string(home.join(".local/share/emobie/preferences.json")).unwrap();
+        let mirror =
+            std::fs::read_to_string(home.join(".local/share/emobie/preferences.json")).unwrap();
         assert!(mirror.contains("\".a\""));
     });
 }
@@ -161,7 +221,10 @@ fn bad_command_lines_are_json_errors_too() {
             let (ok, v) = run_args(&args);
             assert!(!ok, "{args:?}");
             assert_eq!(v["ok"], false);
-            assert!(v["error"].as_str().is_some_and(|e| !e.is_empty()), "{args:?}");
+            assert!(
+                v["error"].as_str().is_some_and(|e| !e.is_empty()),
+                "{args:?}"
+            );
         }
     });
 }
@@ -170,7 +233,10 @@ fn bad_command_lines_are_json_errors_too() {
 fn text_starting_with_dashes_can_follow_a_double_dash() {
     with_home("dashes", |_| {
         assert!(run_args(&["macro", "add", "--json", "--", "--x", "dashes"]).0);
-        assert_eq!(run_json("macro list --json").1["macros"][0]["trigger"], "--x");
+        assert_eq!(
+            run_json("macro list --json").1["macros"][0]["trigger"],
+            "--x"
+        );
     });
 }
 
@@ -205,20 +271,29 @@ fn check_fixture(name: &str, actual: &Value) {
     }
     let want = std::fs::read_to_string(&path)
         .unwrap_or_else(|_| panic!("{} is missing: run with UPDATE_FIXTURES=1", path.display()));
-    assert_eq!(want, text, "{name} is out of date: run the tests with UPDATE_FIXTURES=1");
+    assert_eq!(
+        want, text,
+        "{name} is out of date: run the tests with UPDATE_FIXTURES=1"
+    );
 }
 
 #[test]
 fn the_page_fixtures_are_what_the_commands_print() {
     with_home("fixtures", |home| {
-        check_fixture("status-empty.json", &steady(run_json("status --json").1, home));
+        check_fixture(
+            "status-empty.json",
+            &steady(run_json("status --json").1, home),
+        );
 
         let mut p = Prefs::new();
         p.insert("theme".into(), json!("dark"));
         p.insert("hotkey".into(), json!("Control+Alt+E"));
         p.insert("recentMax".into(), json!(40));
         p.insert("expandAsYouType".into(), json!(true));
-        p.insert("expandExcludedApps".into(), json!(["keepassxc", "my-terminal"]));
+        p.insert(
+            "expandExcludedApps".into(),
+            json!(["keepassxc", "my-terminal"]),
+        );
         p.insert("macros".into(), json!([
             {"id": "m1", "trigger": ".sig", "expansion": "Best regards,\nSam", "hotkey": "Control+Alt+S", "enabled": true},
             {"id": "m2", "trigger": ".addr", "expansion": "1 Example Street", "hotkey": null, "enabled": false}
@@ -231,13 +306,34 @@ fn the_page_fixtures_are_what_the_commands_print() {
         check_fixture("status.json", &steady(run_json("status --json").1, home));
 
         let plan = |args: &[&str]| run_args(args).1;
-        check_fixture("plan-remove.json", &plan(&["macro", "remove", "--dry-run", "--json", "m1"]));
-        check_fixture("plan-purge.json", &plan(&["macro", "purge", "--dry-run", "--json", "d1"]));
-        check_fixture("plan-purge-all.json", &plan(&["macro", "purge", "--all", "--dry-run", "--json"]));
-        check_fixture("plan-refused.json", &plan(&["macro", "remove", "--dry-run", "--json", "nope"]));
-        check_fixture("error-theme.json", &run_args(&["config", "set", "--json", "theme", "blue"]).1);
-        check_fixture("error-trigger.json", &run_args(&["macro", "add", "--json", ".sig", "again"]).1);
-        check_fixture("error-restore.json", &run_args(&["macro", "restore", "--json", "zzz"]).1);
+        check_fixture(
+            "plan-remove.json",
+            &plan(&["macro", "remove", "--dry-run", "--json", "m1"]),
+        );
+        check_fixture(
+            "plan-purge.json",
+            &plan(&["macro", "purge", "--dry-run", "--json", "d1"]),
+        );
+        check_fixture(
+            "plan-purge-all.json",
+            &plan(&["macro", "purge", "--all", "--dry-run", "--json"]),
+        );
+        check_fixture(
+            "plan-refused.json",
+            &plan(&["macro", "remove", "--dry-run", "--json", "nope"]),
+        );
+        check_fixture(
+            "error-theme.json",
+            &run_args(&["config", "set", "--json", "theme", "blue"]).1,
+        );
+        check_fixture(
+            "error-trigger.json",
+            &run_args(&["macro", "add", "--json", ".sig", "again"]).1,
+        );
+        check_fixture(
+            "error-restore.json",
+            &run_args(&["macro", "restore", "--json", "zzz"]).1,
+        );
     });
 }
 

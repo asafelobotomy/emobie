@@ -13,9 +13,8 @@ pub(super) const UDEV_RULES: &[u8] =
     include_bytes!("../../../../packaging/udev/99-emobie-input.rules");
 pub(super) const KEYBOARD_READ_RULES: &[u8] =
     include_bytes!("../../../../packaging/udev/98-emobie-keyboard-read.rules");
-pub(super) const POLKIT_POLICY: &[u8] = include_bytes!(
-    "../../../../packaging/polkit/io.github.asafelobotomy.emobie.inputd.policy"
-);
+pub(super) const POLKIT_POLICY: &[u8] =
+    include_bytes!("../../../../packaging/polkit/io.github.asafelobotomy.emobie.inputd.policy");
 pub(super) const SELINUX_TE: &[u8] =
     include_bytes!("../../../../packaging/selinux/emobie-inputd.te");
 

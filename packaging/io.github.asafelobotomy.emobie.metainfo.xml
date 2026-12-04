@@ -58,6 +58,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.3" date="2026-12-04">
+      <description>
+        <p>The update notice points at your system updates instead of offering an install that could not work.</p>
+      </description>
+    </release>
     <release version="0.11.2" date="2026-12-03">
       <description>
         <p>emobie appears once in app launchers, and emobie --version and --help answer in a terminal.</p>
