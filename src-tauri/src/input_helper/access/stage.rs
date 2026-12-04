@@ -9,7 +9,7 @@ use super::assets::{
     KEYBOARD_READ_RULES, KEYBOARD_READ_RULES_NAME, STAGED_FILES, UDEV_RULES as EMBEDDED_UDEV_RULES,
     UDEV_RULES_NAME,
 };
-use super::permanent::{host_setup_hint, in_flatpak, LOCAL_SETUP, SYSTEM_SETUP};
+use super::permanent::{host_setup_hint, LOCAL_SETUP, SYSTEM_SETUP};
 use std::io::Write;
 use std::process::{Command, Stdio};
 
@@ -35,18 +35,8 @@ fn with_session_env(cmd: &mut Command) {
 /// Root-owned file contents, or `None` when missing/unreadable. Only used to
 /// decide whether a staged copy is already current — the data never gets
 /// executed by this process.
-fn read_installed(path: &str, flatpak: bool) -> Option<Vec<u8>> {
-    let output = if flatpak {
-        Command::new("flatpak-spawn")
-            .args(["--host", "cat", path])
-            .stdin(Stdio::null())
-            .stderr(Stdio::null())
-            .output()
-            .ok()?
-    } else {
-        return std::fs::read(path).ok();
-    };
-    output.status.success().then_some(output.stdout)
+fn read_installed(path: &str) -> Option<Vec<u8>> {
+    std::fs::read(path).ok()
 }
 
 /// Root half of a Grant that has to (re)stage files: reads `REL MODE BASE64`
@@ -90,11 +80,11 @@ fn base64(bytes: &[u8]) -> String {
 
 /// Embedded assets whose installed copy under `LOCAL_DIR` is missing or
 /// differs, as `STAGE_AND_RUN` input.
-fn stale_assets_payload(flatpak: bool) -> String {
+fn stale_assets_payload() -> String {
     STAGED_FILES
         .iter()
         .filter(|(bytes, _, rel)| {
-            read_installed(&format!("{LOCAL_DIR}/{rel}"), flatpak).as_deref() != Some(*bytes)
+            read_installed(&format!("{LOCAL_DIR}/{rel}")).as_deref() != Some(*bytes)
         })
         .map(|(bytes, mode, rel)| format!("{rel} {mode} {}\n", base64(bytes)))
         .collect()
@@ -104,37 +94,25 @@ fn stale_assets_payload(flatpak: bool) -> String {
 /// embedded copy staged under `LOCAL_DIR` (staged in the same prompt when it
 /// is missing or out of date).
 pub(super) fn run_setup(args: &[&str]) -> Result<(), String> {
-    let (script, flatpak) = resolve_setup_script()?;
+    let script = resolve_setup_script();
     if script == SYSTEM_SETUP {
         // Package-managed and root-owned: trusted as-is.
-        return run_pkexec(&[SYSTEM_SETUP], args, flatpak, None);
+        return run_pkexec(&[SYSTEM_SETUP], args, None);
     }
-    let payload = stale_assets_payload(flatpak);
+    let payload = stale_assets_payload();
     if payload.is_empty() {
         // Already current: run it directly so Polkit shows emobie's own action.
-        return run_pkexec(&[LOCAL_SETUP], args, flatpak, None);
+        return run_pkexec(&[LOCAL_SETUP], args, None);
     }
     run_pkexec(
         &["/bin/sh", "-c", STAGE_AND_RUN, "emobie-grant"],
         args,
-        flatpak,
         Some(payload.as_bytes()),
     )
 }
 
-fn run_pkexec(
-    command: &[&str],
-    args: &[&str],
-    flatpak: bool,
-    stdin: Option<&[u8]>,
-) -> Result<(), String> {
-    let mut cmd = if flatpak {
-        let mut c = Command::new("flatpak-spawn");
-        c.arg("--host").arg("pkexec");
-        c
-    } else {
-        Command::new("pkexec")
-    };
+fn run_pkexec(command: &[&str], args: &[&str], stdin: Option<&[u8]>) -> Result<(), String> {
+    let mut cmd = Command::new("pkexec");
     cmd.args(command).args(args);
     with_session_env(&mut cmd);
     // pkexec scrubs the environment; the script resolves the invoking user
@@ -142,13 +120,8 @@ fn run_pkexec(
     cmd.stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let launch_error = |e: std::io::Error| {
-        if flatpak {
-            format!("flatpak-spawn --host failed ({e}). {}", host_setup_hint())
-        } else {
-            format!("Could not launch pkexec ({e}). {}", host_setup_hint())
-        }
-    };
+    let launch_error =
+        |e: std::io::Error| format!("Could not launch pkexec ({e}). {}", host_setup_hint());
     let mut child = cmd.spawn().map_err(launch_error)?;
     if let (Some(bytes), Some(mut pipe)) = (stdin, child.stdin.take()) {
         // Errors surface through the exit status below (e.g. auth cancelled).
@@ -171,39 +144,32 @@ fn run_pkexec(
 
 /// True when the distro package's own udev rule (shipped beside `SYSTEM_SETUP`)
 /// matches what this build embeds. A distro package can be older than a
-/// Flatpak/AppImage installed alongside it; trusting a stale `SYSTEM_SETUP`
+/// source build run alongside it; trusting a stale `SYSTEM_SETUP`
 /// there would keep reinstalling its outdated rule while `permanent_access_configured`
 /// (which compares against the *embedded* rule) forever reports the gap as
 /// unrepaired. When the package is stale, fall through to staging our own
 /// embedded copy under `/usr/local` instead.
-fn system_package_current(flatpak: bool) -> bool {
-    system_rules_match(&format!("{SYSTEM_DIR}/{UDEV_RULES_NAME}"), flatpak)
-        && read_installed(&format!("{SYSTEM_DIR}/{KEYBOARD_READ_RULES_NAME}"), flatpak).as_deref()
+fn system_package_current() -> bool {
+    system_rules_match(&format!("{SYSTEM_DIR}/{UDEV_RULES_NAME}"))
+        && read_installed(&format!("{SYSTEM_DIR}/{KEYBOARD_READ_RULES_NAME}")).as_deref()
             == Some(KEYBOARD_READ_RULES)
 }
 
 /// Testable core of `system_package_current`: does the udev rule at `path`
 /// (read the same way `read_installed` reads any root-owned file) match what
 /// this build embeds?
-fn system_rules_match(path: &str, flatpak: bool) -> bool {
-    read_installed(path, flatpak).as_deref() == Some(EMBEDDED_UDEV_RULES)
+fn system_rules_match(path: &str) -> bool {
+    read_installed(path).as_deref() == Some(EMBEDDED_UDEV_RULES)
 }
 
 /// Which script to run as root: the package's, if installed *and current*,
 /// otherwise our staged embedded copy (staged by `run_setup`).
-fn resolve_setup_script() -> Result<(String, bool), String> {
-    let flatpak = in_flatpak();
-    let system_present = if flatpak {
-        super::permanent::host_file_exists(SYSTEM_SETUP)
-    } else {
-        std::path::Path::new(SYSTEM_SETUP).is_file()
-    };
-    let script = if system_present && system_package_current(flatpak) {
+fn resolve_setup_script() -> &'static str {
+    if std::path::Path::new(SYSTEM_SETUP).is_file() && system_package_current() {
         SYSTEM_SETUP
     } else {
         LOCAL_SETUP
-    };
-    Ok((script.to_string(), flatpak))
+    }
 }
 
 #[cfg(test)]
@@ -284,15 +250,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    use super::super::assets::{POLKIT_POLICY, SELINUX_TE, SETUP_SCRIPT, STAGED_FILES, UDEV_RULES};
+    use super::super::assets::{POLKIT_POLICY, SETUP_SCRIPT, STAGED_FILES, UDEV_RULES};
 
     #[test]
     fn embedded_assets_are_present_and_sane() {
         assert!(SETUP_SCRIPT.starts_with(b"#!/usr/bin/env bash"));
         assert!(UDEV_RULES.windows(6).any(|w| w == b"uinput"));
         assert!(POLKIT_POLICY.starts_with(b"<?xml"));
-        assert!(!SELINUX_TE.is_empty());
-        assert_eq!(STAGED_FILES.len(), 5);
+        assert_eq!(STAGED_FILES.len(), 4);
     }
 
     /// Keyboard read must come from the opt-in rule only, and only as an ACL:
@@ -318,8 +283,8 @@ mod tests {
         assert!(active.iter().all(|l| !l.contains("event*")), "{active:?}");
     }
 
-    /// A distro package's own udev rule can be older than a Flatpak/AppImage
-    /// installed alongside it. `resolve_setup_script` must not trust
+    /// A distro package's own udev rule can be older than a source build
+    /// run alongside it. `resolve_setup_script` must not trust
     /// `SYSTEM_SETUP` in that case, or Grant could never repair the gap
     /// `permanent_access_configured` reports (it compares against the
     /// embedded rule, not whatever the stale package shipped).
@@ -338,20 +303,20 @@ mod tests {
         let current = dir.join("current.rules");
         fs::write(&current, UDEV_RULES).unwrap();
         assert!(
-            system_rules_match(current.to_str().unwrap(), false),
+            system_rules_match(current.to_str().unwrap()),
             "byte-identical rule must be trusted"
         );
 
         let stale = dir.join("stale.rules");
         fs::write(&stale, b"# an older, different rule\n").unwrap();
         assert!(
-            !system_rules_match(stale.to_str().unwrap(), false),
+            !system_rules_match(stale.to_str().unwrap()),
             "a package shipping a different rule must not be trusted"
         );
 
         let missing = dir.join("missing.rules");
         assert!(
-            !system_rules_match(missing.to_str().unwrap(), false),
+            !system_rules_match(missing.to_str().unwrap()),
             "a missing sibling rule must not be trusted"
         );
 

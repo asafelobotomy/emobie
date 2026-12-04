@@ -1,4 +1,4 @@
-//! Keyboard-access setup via pkexec (host path under Flatpak).
+//! Keyboard-access setup via pkexec.
 //!
 //! Permanent access = group `emobie-input` + `/etc/udev/rules.d/99-emobie-input.rules`.
 //! Ephemeral `can_listen` (ACL / orphaned GID) must not skip Grant.
@@ -7,7 +7,7 @@ mod assets;
 mod permanent;
 mod stage;
 
-use permanent::{in_flatpak, permanent_access_gap_detail};
+use permanent::permanent_access_gap_detail;
 use stage::run_setup;
 
 use super::unix;
@@ -15,19 +15,9 @@ use super::InputHelperStatus;
 
 pub use permanent::{host_setup_hint, keyboard_read_configured, permanent_access_configured};
 
-pub fn with_flatpak_flag(mut status: InputHelperStatus) -> InputHelperStatus {
-    status.flatpak = in_flatpak();
+pub fn with_access_flags(mut status: InputHelperStatus) -> InputHelperStatus {
     status.access_configured = permanent_access_configured();
     status.keyboard_read_configured = keyboard_read_configured();
-    if !status.daemon
-        && status.flatpak
-        && !status.detail.contains("Flatpak needs a host helper")
-    {
-        status.detail = format!(
-            "{} Enable Expand to install the host helper automatically.",
-            status.detail
-        );
-    }
     // Surface permanent gaps even when ephemeral listen already works.
     if status.daemon && status.can_listen && !status.access_configured {
         let gap = permanent_access_gap_detail();
@@ -41,7 +31,7 @@ pub fn with_flatpak_flag(mut status: InputHelperStatus) -> InputHelperStatus {
 /// Polkit setup + restart helper; returns fresh status (can_listen after ACLs).
 pub fn run_access_setup() -> Result<InputHelperStatus, String> {
     run_setup(&[])?;
-    let mut status = with_flatpak_flag(restart_until_ready());
+    let mut status = with_access_flags(restart_until_ready());
     if !status.access_configured {
         status.detail = format!(
             "Grant finished but {} — {}",
@@ -76,7 +66,7 @@ If session ACLs failed, log out/in once so the emobie-input group applies."
 /// prompt), then restart the helper so it reopens devices.
 pub fn set_keyboard_read(enabled: bool) -> Result<InputHelperStatus, String> {
     run_setup(&["--keyboard-read", if enabled { "on" } else { "off" }])?;
-    Ok(with_flatpak_flag(restart_until_ready()))
+    Ok(with_access_flags(restart_until_ready()))
 }
 
 /// Restart the helper, then give udev a moment to apply the new device ACLs:

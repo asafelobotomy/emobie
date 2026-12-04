@@ -64,7 +64,6 @@ export function FirstRunSetup({
   const ready = Boolean(
     status?.daemon && status.canInject && status.accessConfigured !== false,
   );
-  const isFlatpak = Boolean(status?.flatpak);
 
   return (
     <div className="macro-dialog-backdrop first-run-backdrop">
@@ -82,13 +81,6 @@ export function FirstRunSetup({
             copy" enabled in Settings — it does not watch your keyboard.
           </p>
 
-          {isFlatpak ? (
-            <p className="first-run-copy">
-              Flatpak installs the host input helper automatically when you
-              continue — one admin Grant prompt for paste access.
-            </p>
-          ) : null}
-
           <button
             type="button"
             className="btn primary first-run-cta"
@@ -103,9 +95,8 @@ export function FirstRunSetup({
           </button>
 
           <p className="first-run-copy">
-            {isFlatpak
-              ? "Starts the host input helper when available and may ask once for admin approval."
-              : "Starts the input helper and may ask once for admin approval. Session ACLs usually mean no logout."}
+            Starts the input helper and may ask once for admin approval.
+            Session ACLs usually mean no logout.
           </p>
 
           {message ? (

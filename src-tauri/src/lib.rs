@@ -17,7 +17,6 @@ mod uq_tokens;
 pub mod uq_diag;
 mod uq_fs; // uQ's native/uq-fs, vendored unchanged
 
-const FLATPAK_APP_ID: &str = "io.github.asafelobotomy.emobie";
 
 pub struct TrayAvailable(pub tray::TrayStatus);
 
@@ -48,7 +47,7 @@ fn apply_startup_visibility(app: &tauri::App, tray_ok: bool) {
         // Focus before pin — see the matching comment in tray.rs.
         let _ = window.set_focus();
         // Off the setup/main thread: on GNOME Wayland this can shell out to
-        // gsettings/systemctl and bootstrap emobie-inputd, which can take
+        // gsettings/systemctl and start emobie-inputd, which can take
         // several seconds and must not block the window from becoming
         // interactive (see src-tauri/src/input_helper/unix/lifecycle.rs).
         let window_for_pin = window.clone();
@@ -65,14 +64,11 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
 
     if !allow_multiple {
-        let mut single = tauri_plugin_single_instance::Builder::new().callback(
+        let single = tauri_plugin_single_instance::Builder::new().callback(
             |app, _argv, _cwd| {
                 tray::show_main_window(app);
             },
         );
-        if std::env::var_os("FLATPAK_ID").is_some() {
-            single = single.dbus_id(FLATPAK_APP_ID);
-        }
         builder = builder.plugin(single.build());
     }
 

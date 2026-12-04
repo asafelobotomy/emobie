@@ -33,7 +33,7 @@ QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunn
 uqctl integrations check --no-programs uq/
 ```
 
-Run the app with `npm run tauri dev`. Package with `npm run tauri:build`, never bare `tauri build`: the script sets `NO_STRIP=true APPIMAGE_EXTRACT_AND_RUN=1` (needed on Arch) and runs `scripts/fix-linux-bundle-icons.sh` afterwards. `docs/SMOKE.md` is the manual checklist for a release or after Expand/inputd changes.
+Run the app with `npm run tauri dev`. Build a release binary with `npm run tauri build -- --no-bundle`, as the AUR package does; there are no other bundles. `docs/SMOKE.md` is the manual checklist for a release or after Expand/inputd changes.
 
 ## Conventions the checks enforce
 
@@ -45,7 +45,6 @@ Run the app with `npm run tauri dev`. Package with `npm run tauri:build`, never 
 - `src/data/emoji.json` is generated and committed. After bumping `emojibase-data` or editing `src/data/extraEmoticons.ts`, run `npm run emoji:build`.
 - `src/vendor/uq-tokens/uq-tokens.js` is copied unchanged from uQ's `web/uq-tokens`. To update it, copy the new file over and update its version and sha256 in `uq/native.toml` (`scripts/check-uq-native.sh --sync ../uq` does both). `uq-tokens.css` is emobie's own.
 - `tests/uq/fixtures` are the real output of the emobie CLI. When that output changes, run `UPDATE_FIXTURES=1 npm run test:tauri` and commit the result.
-- `src-tauri/inputd-bundle/` is build output staged by `scripts/stage-inputd.sh` (git-ignored).
 
 ## Release
 
@@ -58,7 +57,7 @@ Run the app with `npm run tauri dev`. Package with `npm run tauri:build`, never 
 
 ## Gotchas
 
-- `emobie-inputd` injects keystrokes and, for Expand, reads the keyboard. `packaging/setup-input-access.sh`, `install-inputd-user.sh` and `bootstrap-inputd-host.sh` change groups, udev rules and systemd units on the host: don't run them to test a change. `npm run verify:expand` only diagnoses.
+- `emobie-inputd` injects keystrokes and, for Expand, reads the keyboard. `packaging/setup-input-access.sh` and `install-inputd-user.sh` change groups, udev rules and systemd units on the host: don't run them to test a change. `npm run verify:expand` only diagnoses.
 - emobie is single-instance: a dev build only raises the installed window while that is running. Quit the installed app first.
 - Under uQ, emobie's own summon hotkey stays off (it checks for `org.uq.Desktop1` at start) and the theme follows uQ.
 - The `uq` CI job checks the Settings page against a pinned uQ release (`uqctl` built from tag `v0.3.0`, `uq_api 3`). Bump that pin in `ci.yml` when the page starts using a newer uQ API.

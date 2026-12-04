@@ -39,7 +39,7 @@ updates it. On uQ, Bindle installs it for you. See [`docs/LINUX.md`](docs/LINUX.
 
 App ID: `io.github.asafelobotomy.emobie`
 
-Linux tray, pin, startup, and SELinux notes: [`docs/LINUX.md`](docs/LINUX.md).
+Linux tray, pin and startup notes: [`docs/LINUX.md`](docs/LINUX.md).
 
 ---
 

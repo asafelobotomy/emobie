@@ -9,42 +9,8 @@ pub(super) const UDEV_RULES_PATH: &str = "/etc/udev/rules.d/99-emobie-input.rule
 const KEYBOARD_READ_RULES_PATH: &str = "/etc/udev/rules.d/98-emobie-keyboard-read.rules";
 const GROUP_NAME: &str = "emobie-input";
 
-pub(super) fn in_flatpak() -> bool {
-    std::env::var_os("FLATPAK_ID").is_some()
-}
-
 pub fn host_setup_hint() -> String {
-    if in_flatpak() {
-        format!(
-            "Flatpak installs the host input helper when you enable Expand. \
-If Grant fails, run on the host: pkexec {LOCAL_SETUP}"
-        )
-    } else {
-        format!("Run: pkexec {LOCAL_SETUP} (or {SYSTEM_SETUP}), then retry.")
-    }
-}
-
-pub(super) fn host_file_exists(path: &str) -> bool {
-    Command::new("flatpak-spawn")
-        .args(["--host", "test", "-f", path])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-}
-
-fn host_cmd_succeeds(args: &[&str]) -> bool {
-    Command::new("flatpak-spawn")
-        .arg("--host")
-        .args(args)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+    format!("Run: pkexec {LOCAL_SETUP} (or {SYSTEM_SETUP}), then retry.")
 }
 
 fn local_cmd_succeeds(program: &str, args: &[&str]) -> bool {
@@ -59,18 +25,7 @@ fn local_cmd_succeeds(program: &str, args: &[&str]) -> bool {
 }
 
 fn read_root_file(path: &str) -> Option<Vec<u8>> {
-    if in_flatpak() {
-        Command::new("flatpak-spawn")
-            .args(["--host", "cat", path])
-            .stdin(Stdio::null())
-            .stderr(Stdio::null())
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| o.stdout)
-    } else {
-        std::fs::read(path).ok()
-    }
+    std::fs::read(path).ok()
 }
 
 /// True when the opt-in keyboard-read rule ("Expand as you type") is
@@ -87,30 +42,18 @@ fn udev_rules_current() -> bool {
 }
 
 fn udev_rules_present() -> bool {
-    if in_flatpak() {
-        host_file_exists(UDEV_RULES_PATH)
-    } else {
-        std::path::Path::new(UDEV_RULES_PATH).is_file()
-    }
+    std::path::Path::new(UDEV_RULES_PATH).is_file()
 }
 
 /// True when group + udev rules are permanently configured (survives reboot).
 pub fn permanent_access_configured() -> bool {
-    let group_ok = if in_flatpak() {
-        host_cmd_succeeds(&["getent", "group", GROUP_NAME])
-    } else {
-        local_cmd_succeeds("getent", &["group", GROUP_NAME])
-    };
+    let group_ok = local_cmd_succeeds("getent", &["group", GROUP_NAME]);
     group_ok && udev_rules_current()
 }
 
 pub(super) fn permanent_access_gap_detail() -> String {
     let mut missing = Vec::new();
-    let group_ok = if in_flatpak() {
-        host_cmd_succeeds(&["getent", "group", GROUP_NAME])
-    } else {
-        local_cmd_succeeds("getent", &["group", GROUP_NAME])
-    };
+    let group_ok = local_cmd_succeeds("getent", &["group", GROUP_NAME]);
     let rules_missing = !udev_rules_present();
     let rules_ok = !rules_missing && udev_rules_current();
     if !group_ok {

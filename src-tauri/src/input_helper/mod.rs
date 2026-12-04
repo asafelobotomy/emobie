@@ -5,10 +5,6 @@ use serde::{Deserialize, Serialize};
 #[cfg(unix)]
 mod access;
 #[cfg(unix)]
-pub mod bootstrap;
-#[cfg(unix)]
-mod bootstrap_tar;
-#[cfg(unix)]
 pub mod unix;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -18,9 +14,6 @@ pub struct InputHelperStatus {
     pub can_inject: bool,
     pub can_listen: bool,
     pub detail: String,
-    /// True when running inside a Flatpak sandbox.
-    #[serde(default)]
-    pub flatpak: bool,
     /// True when group `emobie-input` and system udev rules are present.
     /// Distinct from `can_listen`, which can be true via a temporary ACL or
     /// orphaned GID even when permanent Grant config is missing.
@@ -63,7 +56,6 @@ fn offline_linux_only() -> InputHelperStatus {
         can_inject: false,
         can_listen: false,
         detail: "Input helper is Linux-only.".into(),
-        flatpak: false,
         access_configured: false,
         keyboard_read_configured: false,
         suppress_jobs: None,
@@ -73,7 +65,7 @@ fn offline_linux_only() -> InputHelperStatus {
     }
 }
 
-/// Run blocking helper work (sockets, `flatpak-spawn`, `pkexec`) off the main
+/// Run blocking helper work (sockets, `systemctl`, `pkexec`) off the main
 /// thread — synchronous Tauri commands execute *on* it, so a slow host command
 /// would freeze the window.
 async fn blocking<T, F>(work: F) -> Result<T, String>
@@ -92,7 +84,6 @@ fn task_failed(err: String) -> InputHelperStatus {
         can_inject: false,
         can_listen: false,
         detail: err,
-        flatpak: false,
         access_configured: false,
         keyboard_read_configured: false,
         suppress_jobs: None,
@@ -107,7 +98,7 @@ pub async fn input_helper_status() -> InputHelperStatus {
     blocking(|| {
         #[cfg(unix)]
         {
-            access::with_flatpak_flag(unix::status())
+            access::with_access_flags(unix::status())
         }
         #[cfg(not(unix))]
         {
@@ -123,7 +114,7 @@ pub async fn input_helper_ensure_started() -> InputHelperStatus {
     blocking(|| {
         #[cfg(unix)]
         {
-            access::with_flatpak_flag(unix::ensure_started())
+            access::with_access_flags(unix::ensure_started())
         }
         #[cfg(not(unix))]
         {
@@ -139,7 +130,7 @@ pub async fn input_helper_set_enabled(enabled: bool) -> Result<InputHelperStatus
     blocking(move || {
         #[cfg(unix)]
         {
-            unix::set_enabled(enabled).map(access::with_flatpak_flag)
+            unix::set_enabled(enabled).map(access::with_access_flags)
         }
         #[cfg(not(unix))]
         {
@@ -157,7 +148,7 @@ pub async fn input_helper_sync_matches(
     blocking(move || {
         #[cfg(unix)]
         {
-            unix::sync_matches(matches).map(access::with_flatpak_flag)
+            unix::sync_matches(matches).map(access::with_access_flags)
         }
         #[cfg(not(unix))]
         {
@@ -178,7 +169,7 @@ pub async fn input_helper_set_options(
         #[cfg(unix)]
         {
             unix::set_options(restore_clipboard, paste_chord, exclude_apps)
-                .map(access::with_flatpak_flag)
+                .map(access::with_access_flags)
         }
         #[cfg(not(unix))]
         {

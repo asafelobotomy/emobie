@@ -78,20 +78,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ashpd"
-version = "0.14.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b60a01f4fbcba6a522ec4d285893bd0ce36f5987a8b3bf636e6aeb2d2acdf8ac"
-dependencies = [
- "bitflags 2.13.2",
- "futures-util",
- "getrandom 0.4.3",
- "serde",
- "tokio",
- "zbus 6.5.0",
-]
-
-[[package]]
 name = "async-broadcast"
 version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -984,10 +970,9 @@ checksum = "4ef6b89e5b37196644d8796de5268852ff179b44e96276cf4290264843743bb7"
 
 [[package]]
 name = "emobie"
-version = "0.11.3"
+version = "0.11.4"
 dependencies = [
  "arboard",
- "ashpd",
  "enigo",
  "gtk",
  "image",
@@ -1002,7 +987,6 @@ dependencies = [
  "tauri-plugin-global-shortcut",
  "tauri-plugin-single-instance",
  "tauri-plugin-store",
- "tokio",
  "tracing",
  "tracing-subscriber",
  "ureq",

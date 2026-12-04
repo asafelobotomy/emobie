@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager};
 
 pub const PIN_EVENT: &str = "tray-pin-toggle";
 pub const EXPAND_EVENT: &str = "tray-expand-toggle";
-const FLATPAK_APP_ID: &str = "io.github.asafelobotomy.emobie";
+const APP_ID: &str = "io.github.asafelobotomy.emobie";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,7 +26,7 @@ pub fn show_main_window(app: &AppHandle) {
         // the calling thread (tray activation / single-instance callback,
         // some of which run on the main event loop) for the same reason as
         // the startup path in lib.rs — this can shell out to gsettings/
-        // systemctl and bootstrap emobie-inputd, taking several seconds.
+        // systemctl and start emobie-inputd, taking several seconds.
         let window_for_pin = window.clone();
         std::thread::spawn(move || {
             crate::pin::apply_from_prefs(&window_for_pin);
@@ -43,7 +43,7 @@ pub fn hide_main_window(app: &AppHandle) {
 
 #[cfg(target_os = "linux")]
 mod linux {
-    use super::{hide_main_window, show_main_window, EXPAND_EVENT, FLATPAK_APP_ID, PIN_EVENT};
+    use super::{hide_main_window, show_main_window, EXPAND_EVENT, APP_ID, PIN_EVENT};
     use image::GenericImageView;
     use ksni::blocking::TrayMethods;
     use ksni::{Category, Icon, MenuItem, ToolTip, Tray};
@@ -77,14 +77,10 @@ mod linux {
 
     fn tray_id(unique: bool) -> String {
         if unique {
-            format!("{FLATPAK_APP_ID}-{}", std::process::id())
+            format!("{APP_ID}-{}", std::process::id())
         } else {
-            FLATPAK_APP_ID.into()
+            APP_ID.into()
         }
-    }
-
-    fn in_flatpak() -> bool {
-        std::env::var_os("FLATPAK_ID").is_some()
     }
 
     impl Tray for AppTray {
@@ -177,11 +173,7 @@ mod linux {
             id: tray_id(unique_id),
         };
 
-        // Flatpak Flathub cannot own StatusNotifierItem-* well-known names.
-        // Cinnamon/Mint (xapp-sn-watcher) still hosts the item without own-name.
-        let sandboxed = in_flatpak();
         let tray_handle = tray
-            .disable_dbus_name(sandboxed)
             .assume_sni_available(true)
             .spawn()
             .map_err(|err| {

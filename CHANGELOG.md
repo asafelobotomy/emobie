@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.4] - 2026-12-04
+
+### Changed
+
+- **A helper left running from before an update is restarted.** After a system update the old
+  input helper kept running until the next login; emobie now restarts it once when it sees
+  that the running helper is older than the app.
+- `emobie-provider --help` prints a short description and exits 0 (it exited 1).
+- The first-run dialog no longer has a Flatpak variant.
+
+### Removed
+
+- **The AppImage and Flatpak helper installer.** emobie is only shipped on the AUR, where the
+  package installs the helper: the code that unpacked a bundled helper into `~/.local/bin`
+  (and every `flatpak-spawn` path in the input helper and Grant) is gone, with
+  `bootstrap-inputd-host.sh`, the deb/rpm bundle settings, `scripts/stage-inputd.sh` and
+  `scripts/fix-linux-bundle-icons.sh`.
+- **Every other Flatpak and AppImage branch**: Launch on startup (the Background portal request
+  and the AppImage paths; the `ashpd` crate goes with it), the tray, Pin on Plasma and GNOME,
+  and the single-instance check. Preferences left by an old Flatpak install are still read.
+- **The SELinux module** (`packaging/selinux`), which only mattered on distributions emobie is
+  not packaged for. Grant no longer stages or loads it.
+
+### Security
+
+- `SECURITY.md` records why the glib advisory (GHSA-wrw7-89jp-8q8g) has no fixed version to
+  move to and why emobie is not affected.
+
+
 ## [0.11.3] - 2026-12-04
 
 ### Changed

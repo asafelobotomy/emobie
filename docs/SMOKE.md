@@ -30,11 +30,11 @@ Default summon: `Ctrl+Shift+Space`
 | B6 | Disable expand | SetEnabled false; type trigger | No expansion |
 | B7 | Re-enable | SetEnabled true; B4 | Works again |
 
-## C — App shell (manual / AppImage)
+## C — App shell (manual)
 
 | ID | Check | How | Pass if |
 |----|-------|-----|---------|
-| C1 | Launch | AppImage / package / `npm run tauri dev` | Window + brand **emobie** |
+| C1 | Launch | Package / `npm run tauri dev` | Window + brand **emobie** |
 | C2 | Hide to tray | Toolbar close | Hides; process alive |
 | C3 | Tray restore | Tray left-click / **Show emobie** | Window shows |
 | C4 | Summon hotkey | `Ctrl+Shift+Space` | Toggle show/hide |
@@ -91,7 +91,7 @@ Default summon: `Ctrl+Shift+Space`
 | A1–A5, A7 | Pass | |
 | A6 | Pass after fix | Was failing 6 files >400 LOC; modules split |
 | B1–B5, B6–B7 | Pass | Cold expand OK after 50s idle |
-| C/D/F UI | Manual | AppImage was running; tray/summon not automated |
+| C/D/F UI | Manual | the app was running; tray/summon not automated |
 | E YAML | Pass | macroYaml round-trip |
 
 See canvas `emobie-smoke-2026-09-02` for the live board.

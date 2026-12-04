@@ -172,17 +172,6 @@ fn parse_string_array(raw: &str) -> Option<Vec<String>> {
 }
 
 fn gsettings_call(args: &[&str]) -> Result<String, String> {
-    // Flatpak: gsettings must reach the host's dconf, not the sandbox's own
-    // isolated config — same flatpak-spawn --host pattern as the KWin qdbus calls.
-    if super::in_flatpak() {
-        let output = Command::new("flatpak-spawn")
-            .arg("--host")
-            .arg("gsettings")
-            .args(args)
-            .output()
-            .map_err(|e| e.to_string())?;
-        return finish(output);
-    }
     let output = Command::new("gsettings")
         .args(args)
         .output()

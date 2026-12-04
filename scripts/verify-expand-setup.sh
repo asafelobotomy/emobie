@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Diagnose paste-injection prerequisites on Linux (native or Flatpak host),
+# Diagnose paste-injection prerequisites on Linux,
 # used by "Auto-paste on copy". As-you-type text expansion is deferred for
 # now (see docs/MACROS.md "Known limitations"), so keyboard-read checks below
 # are informational only, not failures.
@@ -29,7 +29,7 @@ if [[ -x /usr/bin/emobie-inputd ]]; then
 elif [[ -x "${XDG_BIN_HOME:-$HOME/.local/bin}/emobie-inputd" ]]; then
   pass "User emobie-inputd at ${XDG_BIN_HOME:-$HOME/.local/bin}/emobie-inputd"
 else
-  fail "emobie-inputd not found — install .deb/.rpm or run packaging/install-inputd-user.sh"
+  fail "emobie-inputd not found — install the emobie package or run packaging/install-inputd-user.sh"
 fi
 
 # --- systemd user unit ---
@@ -38,7 +38,7 @@ if systemctl --user is-active emobie-inputd.service >/dev/null 2>&1; then
 elif systemctl --user cat emobie-inputd.service >/dev/null 2>&1; then
   warn "emobie-inputd unit exists but is not active — run: systemctl --user start emobie-inputd"
 else
-  fail "No user emobie-inputd.service — run packaging/install-inputd-user.sh or install .deb/.rpm"
+  fail "No user emobie-inputd.service — run packaging/install-inputd-user.sh or install the emobie package"
 fi
 
 # --- socket ---
@@ -52,7 +52,7 @@ if [[ -S "$SOCK" ]]; then
     warn "Socket exists but emobie-inputd.service is not active — stale socket? systemctl --user restart emobie-inputd"
   fi
 elif [[ -S "$TMP_SOCK" ]]; then
-  warn "Socket at $TMP_SOCK (XDG fallback) — prefer $RUNTIME/emobie for Flatpak"
+  warn "Socket at $TMP_SOCK (XDG fallback) — XDG_RUNTIME_DIR was not set when the helper started"
   SOCK="$TMP_SOCK"
 else
   warn "Socket missing at $SOCK — start emobie-inputd or open emobie once"
@@ -92,7 +92,7 @@ fi
 if getent group "$GROUP" >/dev/null 2>&1; then
   pass "Group $GROUP exists"
 else
-  fail "Group $GROUP missing — run Grant in emobie or: pkexec /usr/share/emobie/setup-input-access.sh (AppImage: pkexec /usr/local/share/emobie/setup-input-access.sh)"
+  fail "Group $GROUP missing — run Grant in emobie or: pkexec /usr/share/emobie/setup-input-access.sh (source build: pkexec /usr/local/share/emobie/setup-input-access.sh)"
 fi
 
 if id -nG 2>/dev/null | tr ' ' '\n' | grep -qx "$GROUP"; then
@@ -218,17 +218,9 @@ fires). Install wl-clipboard for the most reliable path: pkexec <your package ma
   fi
 fi
 
-# --- Flatpak note ---
-if [[ -n "${FLATPAK_ID:-}" ]]; then
-  warn "Running inside Flatpak — Auto-paste requires host emobie-inputd + host Grant"
-fi
-
 # --- SELinux ---
 if command -v getenforce >/dev/null && [[ "$(getenforce 2>/dev/null)" == "Enforcing" ]]; then
   warn "SELinux enforcing — if Grant succeeds but expand fails, check: ausearch -m avc -ts recent | grep emobie"
-  if [[ -f "$ROOT/packaging/selinux/emobie-inputd.te" ]]; then
-    echo "     Optional module: see packaging/selinux/README.md"
-  fi
 fi
 
 echo "================================"

@@ -8,11 +8,6 @@ use std::time::Duration;
 
 pub(super) mod gnome;
 
-const FLATPAK_APP_ID: &str = "io.github.asafelobotomy.emobie";
-
-pub(super) fn in_flatpak() -> bool {
-    std::env::var_os("FLATPAK_ID").is_some()
-}
 
 fn on_wayland() -> bool {
     std::env::var_os("WAYLAND_DISPLAY").is_some()
@@ -230,13 +225,7 @@ fn kwin_reachable() -> bool {
 
 fn plasma_keep_above(pinned: bool) -> Result<(), String> {
     let keep = if pinned { "true" } else { "false" };
-    // Inside Flatpak our PID is namespaced (e.g. 2) and never equals the host
-    // PID KWin sees, so match the Wayland app id instead.
-    let matcher = if in_flatpak() {
-        format!(r#"w.desktopFileName === "{FLATPAK_APP_ID}" || w.resourceClass === "{FLATPAK_APP_ID}""#)
-    } else {
-        format!("w.pid === {}", std::process::id())
-    };
+    let matcher = format!("w.pid === {}", std::process::id());
     let script = format!(
         r#"const wins = workspace.windowList();
 for (const w of wins) {{
@@ -268,9 +257,7 @@ for (const w of wins) {{
             .map_err(|e| e.to_string())?;
     }
 
-    // Flatpak sandbox: script must be readable by host KWin — use a path under
-    // XDG_RUNTIME_DIR which is shared. KWin is called over the session bus
-    // directly (the Flatpak has --talk-name=org.kde.KWin), so no host qdbus.
+    // KWin is called over the session bus directly, so no qdbus is needed.
     let plugin = "emobie-pin";
     let path_str = path.to_string_lossy().to_string();
     zbus::block_on(async {

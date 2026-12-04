@@ -76,7 +76,7 @@ bash scripts/verify-expand-setup.sh
 | Distro | `acl` (setfacl) | Notes |
 |--------|-----------------|-------|
 | Ubuntu / Debian / Mint | `pkexec apt-get install acl` | Usually preinstalled |
-| Fedora / RHEL | `pkexec dnf install acl` | See SELinux below |
+| Fedora / RHEL | `pkexec dnf install acl` | SELinux is not supported: no policy module is shipped |
 | openSUSE | `pkexec zypper install acl` | |
 | Arch / CachyOS | `pkexec pacman -S acl` | Expand auto-installs host helper |
 
@@ -107,28 +107,11 @@ restore after paste is **off by default** in Settings (avoids Plasma restore rac
 
 If listen works but the group/udev files are missing (common after a partial Grant,
 orphaned GID, or ACL-only session), emobie re-runs Grant instead of skipping it.
-A source build's Grant stages the setup script **and** the udev/polkit/SELinux siblings under
+A source build's Grant stages the setup script **and** the udev and polkit siblings under
 `/usr/local/share/emobie/` so Polkit always has the assets it needs. The staged files
 are the exact bytes embedded in the emobie binary — never copies taken from
 `~/.local/share/emobie` — and the root script refuses to run
 unless it and its directory are root-owned.
-
-### SELinux (Fedora / RHEL)
-
-On a system with SELinux (emobie built from source there), if Expand/Grant fails with
-permission errors after a successful Polkit prompt:
-
-```bash
-# Confirm the helper can open input nodes after Grant + restart
-systemctl --user status emobie-inputd.service
-ls -la /dev/input/event* | head
-# Optional: temporary permissive check while debugging (revert afterward)
-# pkexec --keep-cwd setenforce 0
-```
-
-Report AVC denials with `ausearch -m avc -ts recent | grep emobie` and open an
-issue if SELinux blocks the helper. Session `setfacl` usually avoids needing a
-logout even when group membership is delayed. See `packaging/selinux/README.md`.
 
 ## Tray / taskbar icons
 

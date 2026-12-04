@@ -26,9 +26,9 @@ jobs:
   bin:
     permissions:
       contents: write
-    uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@3c352b18af527ae26054e74387d937240fbc66b4 # main after uq#275
+    uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@7eaa0cc505848a3b3b8db31b061c22fc05b565f7 # main after uq#282
     with:
       package: emobie
       tag: ${{ inputs.tag }}
-      uq-ref: 3c352b18af527ae26054e74387d937240fbc66b4
+      uq-ref: 7eaa0cc505848a3b3b8db31b061c22fc05b565f7
       artifact: ${{ inputs.artifact }}

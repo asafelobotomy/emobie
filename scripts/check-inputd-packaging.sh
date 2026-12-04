@@ -1,64 +1,30 @@
 #!/usr/bin/env bash
-# Ensure deb/rpm bundle maps include the staged inputd assets.
+# Checks on the input helper's unit and udev rules, and that the Arch package installs them.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export CONF="$ROOT/src-tauri/tauri.conf.json"
-export ROOT
 
-node --input-type=module <<'EOF'
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-
-const conf = JSON.parse(readFileSync(process.env.CONF, "utf8"));
-const need = [
-  "/usr/bin/emobie-inputd",
-  "/usr/lib/systemd/user/emobie-inputd.service",
-  "/usr/share/emobie/setup-input-access.sh",
-  "/usr/share/emobie/bootstrap-inputd-host.sh",
-  "/usr/share/emobie/99-emobie-input.rules",
-  "/usr/share/emobie/98-emobie-keyboard-read.rules",
-  "/usr/share/emobie/selinux/emobie-inputd.te",
-  "/usr/share/polkit-1/actions/io.github.asafelobotomy.emobie.inputd.policy",
-  // uQ integration, staged by scripts/stage-inputd.sh (see uq/README.md).
-  "/usr/bin/emobie-provider",
-  "/usr/share/emobie/emoji.json",
-  "/usr/share/uq/launcher/emobie.provider",
-  "/usr/share/uq/diag/emobie.toml",
-  "/usr/share/dbus-1/services/org.emobie.Provider.service",
-];
-// The uQ Settings page: every file of uq/pages/emobie, each mapped under inputd-bundle/.
-for (const f of readdirSync(join(process.env.ROOT, "uq/pages/emobie"))) {
-  need.push(`/usr/share/uq/settings/pages/emobie/${f}`);
-}
-
-for (const bundle of ["deb", "rpm"]) {
-  const files = conf?.bundle?.linux?.[bundle]?.files;
-  if (!files || typeof files !== "object") {
-    console.error(`Missing bundle.linux.${bundle}.files`);
-    process.exit(1);
-  }
-  for (const path of need) {
-    if (!(path in files)) {
-      console.error(`Missing ${path} under linux.${bundle}.files`);
-      process.exit(1);
-    }
-    if (!String(files[path]).includes("inputd-bundle/")) {
-      console.error(`${path} in ${bundle} must point under inputd-bundle/`);
-      process.exit(1);
-    }
-  }
-}
-console.log("inputd packaging maps OK (deb + rpm)");
-EOF
+# The PKGBUILD installs every file the helper and Grant need.
+for f in \
+  usr/bin/emobie-inputd \
+  usr/lib/systemd/user/emobie-inputd.service \
+  usr/share/emobie/setup-input-access.sh \
+  usr/share/emobie/99-emobie-input.rules \
+  usr/share/emobie/98-emobie-keyboard-read.rules \
+  usr/share/polkit-1/actions/io.github.asafelobotomy.emobie.inputd.policy \
+  usr/bin/emobie-provider \
+  usr/share/emobie/emoji.json; do
+  if ! grep -qF "\$pkgdir/$f" "$ROOT/packaging/aur/emobie/PKGBUILD"; then
+    echo "packaging/aur/emobie/PKGBUILD does not install /$f" >&2
+    exit 1
+  fi
+done
 
 # Every copy of the hardened unit must tolerate a missing state directory,
 # otherwise systemd fails the unit with 226/NAMESPACE on a fresh account.
 for f in \
   "$ROOT/packaging/systemd/emobie-inputd.service" \
-  "$ROOT/packaging/bootstrap-inputd-host.sh" \
-  "$ROOT/packaging/install-inputd-user.sh" \
-  "$ROOT/src-tauri/src/updates/native.rs"; do
+  "$ROOT/packaging/install-inputd-user.sh"; do
   if grep -q 'ReadWritePaths=%h' "$f"; then
     echo "$f: ReadWritePaths must be prefixed with '-' (missing dir => 226/NAMESPACE)" >&2
     exit 1
@@ -78,5 +44,5 @@ if grep -Ev '^[[:space:]]*(#|$)' "$ROOT/packaging/udev/98-emobie-keyboard-read.r
   exit 1
 fi
 
-echo "inputd unit/udev/bundle checks OK"
+echo "inputd unit/udev/package checks OK"
 

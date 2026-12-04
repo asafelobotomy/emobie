@@ -38,10 +38,9 @@ install -m 644 "$ROOT/packaging/polkit/io.github.asafelobotomy.emobie.inputd.pol
   "${XDG_DATA_HOME:-$HOME/.local/share}/emobie/io.github.asafelobotomy.emobie.inputd.policy"
 
 # User unit pointing at ~/.local/bin (dev / from-source install).
-# Distro packages use /usr/lib/systemd/user + /usr/bin; bootstrap prefers the
-# packaged binary when it is present and not older than the host helper.
+# The Arch package uses /usr/lib/systemd/user + /usr/bin.
 # [Service] hardening below must match packaging/systemd/emobie-inputd.service
-# (the canonical copy) and bootstrap-inputd-host.sh.
+# (the canonical copy).
 cat >"$UNIT_DIR/$UNIT_NAME" <<EOF
 [Unit]
 Description=emobie input helper (text expansion / paste)

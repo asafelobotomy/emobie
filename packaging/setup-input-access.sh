@@ -18,7 +18,7 @@ LOCAL_DIR="/usr/local/share/emobie"
 RULES_NAME="99-emobie-input.rules"
 POLICY_NAME="io.github.asafelobotomy.emobie.inputd.policy"
 RULES_DST="/etc/udev/rules.d/${RULES_NAME}"
-# The package ships the action in /usr/share; Grant from an AppImage or build puts
+# The package ships the action in /usr/share; Grant from a source build puts
 # its copy where packages never write, so installing the package later can't
 # conflict with it, when polkitd reads /usr/local/share (recent versions); older ones get
 # /usr/share.
@@ -157,7 +157,7 @@ stage_user_assets_to_local() {
   local src_script="$1"
   local rules_src="${2:-}"
   local policy_src="${3:-}"
-  mkdir -p "$LOCAL_DIR" "$LOCAL_DIR/selinux"
+  mkdir -p "$LOCAL_DIR"
   install -m 755 "$src_script" "$LOCAL_SETUP"
   if [[ -n "$rules_src" && -f "$rules_src" ]]; then
     install -m 644 "$rules_src" "$LOCAL_DIR/${RULES_NAME}"
@@ -168,10 +168,6 @@ stage_user_assets_to_local() {
   local read_rules="$(dirname "$src_script")/udev/${READ_RULES_NAME}"
   if [[ -f "$read_rules" ]] && root_trusted "$read_rules"; then
     install -m 644 "$read_rules" "$LOCAL_DIR/${READ_RULES_NAME}"
-  fi
-  local te="$(dirname "$src_script")/selinux/emobie-inputd.te"
-  if [[ -f "$te" ]] && root_trusted "$te"; then
-    install -m 644 "$te" "$LOCAL_DIR/selinux/emobie-inputd.te"
   fi
 }
 
@@ -197,7 +193,7 @@ fi
 
 # Root phase. Everything below runs with full privileges, so it may only use
 # root-owned inputs: refuse a script that a non-root user could have modified,
-# and never read rules/policy/SELinux files out of a user's home directory.
+# and never read rules or policy files out of a user's home directory.
 SELF_REAL="$(script_path)"
 if ! root_trusted "$SELF_REAL"; then
   echo "Refusing to run as root: $SELF_REAL (or a directory above it) is not root-owned, or is group/other-writable." >&2
@@ -411,44 +407,6 @@ else
 fi
 
 RUNTIME="/run/user/${TARGET_UID}"
-try_load_selinux_module() {
-  command -v getenforce >/dev/null 2>&1 || return 0
-  [[ "$(getenforce 2>/dev/null)" == "Enforcing" ]] || return 0
-  local te=""
-  for candidate in \
-    "$SCRIPT_DIR/selinux/emobie-inputd.te" \
-    "$LOCAL_DIR/selinux/emobie-inputd.te" \
-    "/usr/share/emobie/selinux/emobie-inputd.te"; do
-    if [[ -f "$candidate" ]] && root_trusted "$candidate"; then
-      te="$candidate"
-      break
-    fi
-  done
-  if [[ -z "$te" ]]; then
-    echo "SELinux enforcing — optional module at packaging/selinux/emobie-inputd.te"
-    return 0
-  fi
-  if command -v checkmodule >/dev/null && command -v semodule_package >/dev/null; then
-    local build_dir mod pp
-    build_dir="$(mktemp -d)"
-    mod="$build_dir/emobie-inputd.mod"
-    pp="$build_dir/emobie-inputd.pp"
-    if checkmodule -M -m -o "$mod" "$te" && semodule_package -o "$pp" -m "$mod"; then
-      if semodule -i "$pp"; then
-        echo "Loaded SELinux module for emobie-inputd."
-        rm -rf "$build_dir"
-        return 0
-      fi
-    fi
-    rm -rf "$build_dir"
-    echo "Warning: could not compile/load SELinux module — see packaging/selinux/README.md" >&2
-  else
-    echo "SELinux enforcing — install checkpolicy/policycoreutils-python-utils for auto module load." >&2
-  fi
-}
-
-try_load_selinux_module
-
 if [[ -d "$RUNTIME" ]] && command -v systemctl >/dev/null; then
   if run_as_user env XDG_RUNTIME_DIR="$RUNTIME" \
     systemctl --user restart emobie-inputd.service 2>/dev/null; then
