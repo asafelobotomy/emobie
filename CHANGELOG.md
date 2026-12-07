@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.5] - 2026-12-07
+
 ### Changed
 
 - uQ's shared kits are current: uq-consts 1.2.0 (inside a Flatpak, uQ's folders are found on
