@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the host, where uQ writes them) and uq-tokens 1.1.0. Nothing changes in how emobie looks or
   behaves.
 
+### Security
+
+- **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a `RawValue` read from a `Map`
+  is checked to be valid JSON, and nested `RawValue` input can no longer overflow the stack.
+
 ## [0.11.4] - 2026-12-04
 
 ### Changed
