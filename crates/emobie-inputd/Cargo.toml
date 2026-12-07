@@ -1,6 +1,6 @@
 [package]
 name = "emobie-inputd"
-version = "0.11.4"
+version = "0.11.5"
 edition = "2021"
 description = "Privileged input helper for emobie text expansion"
 license = "MIT"
