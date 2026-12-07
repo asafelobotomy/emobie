@@ -1,11 +1,11 @@
-// uq-tokens 1.0.0
+// uq-tokens 1.1.0
 // Applies uQ's theme tokens (~/.local/state/uq/theme/tokens.json) to a web page as CSS custom
 // properties. No dependencies, no file system access: the app passes the file text in.
 // Every value is validated before it is set, so a broken or hostile file cannot inject CSS.
 // This module never throws, never uses innerHTML or eval, and touches the root element only
 // through style.setProperty/removeProperty and setAttribute/removeAttribute.
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const VARIANT_ATTRIBUTE = "data-uq-variant";
 
 // tokens.json `colors` keys. Each becomes --uq-<kebab-case key>; any other key is ignored.
