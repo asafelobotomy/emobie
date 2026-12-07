@@ -1,4 +1,4 @@
-//! uq-consts 1.0.0
+//! uq-consts 1.2.0
 //!
 //! The values uQ, Bindle and uQ's native apps share (paths, install folders, D-Bus names, the
 //! `uq_api`, motion, shape, type and the fallback palette). Generated from uQ's
@@ -7,10 +7,12 @@
 #![allow(dead_code)]
 
 /// The version of this file; `check-uq-native.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.0.0";
+pub const VERSION: &str = "1.2.0";
 
 /// Per-user paths. `state_home()` is `$XDG_STATE_HOME` when it is absolute, else
-/// `~/.local/state`; `cache_home()` likewise with `$XDG_CACHE_HOME` and `~/.cache`.
+/// `~/.local/state`; `cache_home()` likewise with `$XDG_CACHE_HOME` and `~/.cache`. Inside a
+/// Flatpak (`$FLATPAK_ID` set) they are the host's (`$HOST_XDG_STATE_HOME`, ...), where uQ
+/// writes, not the app's own folders under `~/.var/app`.
 pub mod paths {
     use std::ffi::OsString;
     use std::path::PathBuf;
@@ -27,7 +29,9 @@ pub mod paths {
     pub const QUICKSHELL_CRASHES_DIR: &str = "quickshell/crashes";
 
     fn base(get: &dyn Fn(&str) -> Option<OsString>, var: &str, home_rel: &str) -> Option<PathBuf> {
-        match get(var).map(PathBuf::from).filter(|p| p.is_absolute()) {
+        let flatpak = get("FLATPAK_ID").is_some_and(|v| !v.is_empty());
+        let var = if flatpak { format!("HOST_{var}") } else { var.to_string() };
+        match get(&var).map(PathBuf::from).filter(|p| p.is_absolute()) {
             Some(p) => Some(p),
             None => get("HOME").filter(|h| !h.is_empty()).map(|h| PathBuf::from(h).join(home_rel)),
         }
@@ -107,6 +111,13 @@ pub mod shape {
     pub const CONTROL_INSET: u32 = 2;
     pub const INNER_INSET: u32 = 4;
     pub const GAP: u32 = 8;
+}
+
+pub mod select {
+    pub const FRAME_MIX: f64 = 0.4;
+    pub const HOVER_FILL: f64 = 0.22;
+    pub const HOVER_FRAME: f64 = 0.55;
+    pub const FRAME_WIDTH: u32 = 1;
 }
 
 pub mod type_scale {

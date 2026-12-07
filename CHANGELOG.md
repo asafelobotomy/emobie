@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- uQ's shared kits are current: uq-consts 1.2.0 (inside a Flatpak, uQ's folders are found on
+  the host, where uQ writes them) and uq-tokens 1.1.0. Nothing changes in how emobie looks or
+  behaves.
+
 ## [0.11.4] - 2026-12-04
 
 ### Changed

@@ -101,9 +101,9 @@ jobs:
     # pinned in uq/native.toml), and uqctl's own check of the uq/ folder. The job is uQ's, called
     # here; `uq-tag` is the uQ release whose uqctl does the check.
     name: uQ Settings page
-    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@ec3e5693ad57fcf59b357b431da4d2382d7362a7 # v0.3.59
+    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@0631a3370879a92618c17c11bd22fd340114161e # v0.3.85
     with:
-      uq-tag: v0.3.59
+      uq-tag: v0.3.85
 
   deny:
     name: Dependency advisories
