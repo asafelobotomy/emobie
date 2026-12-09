@@ -109,9 +109,11 @@ export function TextExpansionSettings({
         />
       </div>
       <p className="settings-hint settings-hint-block">
-        Type a macro's trigger anywhere and it is replaced by the macro. This
-        lets emobie's helper read your keyboard — and mouse clicks, only to
-        notice the cursor moved — while it is on. Turning it on asks once for
+        Type a macro's trigger anywhere and it is replaced by the macro. While
+        it is on, emobie's helper reads your keyboard — and mouse clicks, only
+        to notice the cursor moved. The permission goes to your account, so
+        any program running as you could read your keys too; leave it off on a
+        computer you share or do not fully trust. Turning it on asks once for
         admin approval. It pauses on the lock screen.
       </p>
       {status ? <p className="settings-hint settings-hint-block">{status}</p> : null}
