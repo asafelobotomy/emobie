@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Settings › Expand as you type says what the permission allows: it goes to your account, so
+  any program running as you could read your keys while it is on, not only emobie's helper
+  (docs/MACROS.md already said so). Security audit 2026-12-09.
+
 ## [0.11.5] - 2026-12-07
 
 ### Changed
