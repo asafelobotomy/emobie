@@ -25,3 +25,7 @@ files = ["src-tauri/src/uq_fs.rs"]
 [uq-pagetest]
 version = "1.0.0"
 dir = "tests/uq"
+
+[uq-page]
+version = "1.0.0"
+files = ["uq/pages/emobie/uq-page.js"]
