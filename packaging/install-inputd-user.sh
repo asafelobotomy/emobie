@@ -61,6 +61,9 @@ UMask=0077
 RuntimeDirectory=emobie
 RuntimeDirectoryMode=0700
 RuntimeDirectoryPreserve=yes
+# wl-copy keeps the copied text in a temp folder; /tmp is read-only here
+# (ProtectSystem=strict), so give it the helper's own runtime folder.
+Environment=TMPDIR=%t/emobie
 PrivateDevices=no
 PrivateNetwork=yes
 ProtectSystem=strict

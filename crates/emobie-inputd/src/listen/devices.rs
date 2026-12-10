@@ -1,6 +1,7 @@
 //! Keyboard device discovery for trigger matching.
 
 use evdev::{Device, Key};
+use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -67,6 +68,24 @@ fn list_paths(wanted: impl Fn(&Device) -> bool) -> Vec<PathBuf> {
     }
     paths.sort();
     paths
+}
+
+/// Every key the kernel reports down on any keyboard, or `None` when no
+/// keyboard could be read (then nothing is known, so nothing is released).
+pub(super) fn keys_down() -> Option<HashSet<u16>> {
+    let mut down = HashSet::new();
+    let mut read_any = false;
+    for path in list_keyboard_paths() {
+        let Ok(device) = Device::open(&path) else {
+            continue;
+        };
+        let Ok(state) = device.get_key_state() else {
+            continue;
+        };
+        read_any = true;
+        down.extend(state.iter().map(|key| key.code()));
+    }
+    read_any.then_some(down)
 }
 
 pub fn can_listen() -> bool {

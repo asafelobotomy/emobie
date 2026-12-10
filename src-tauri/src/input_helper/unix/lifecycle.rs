@@ -165,8 +165,32 @@ fn upgrade_running_helper(current: DaemonResponse) -> InputHelperStatus {
     }
 }
 
+/// The leftover check happens once per app session.
+static LEFTOVER_CHECKED: AtomicBool = AtomicBool::new(false);
+
+/// A user unit from the old installer shadows the package's: remove it, then
+/// restart so the packaged helper takes over (see `leftover`).
+fn retire_leftover_helper() -> Option<InputHelperStatus> {
+    if LEFTOVER_CHECKED.swap(true, Ordering::AcqRel) {
+        return None;
+    }
+    let retired = super::leftover::retire()?;
+    eprintln!(
+        "emobie: [EMOBIE-009] removed an old input helper the package's update could not replace ({} and {} other file(s))",
+        retired.unit.display(),
+        retired.removed.len().saturating_sub(1)
+    );
+    let _ = systemctl_user(&["daemon-reload"]);
+    // The packaged helper is current: no version restart needed after this.
+    VERSION_CHECKED.store(true, Ordering::Release);
+    Some(restart_locked())
+}
+
 fn ensure_started_inner() -> InputHelperStatus {
     let _guard = START_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(status) = retire_leftover_helper() {
+        return status;
+    }
     if let Ok(resp) = request(serde_json::json!({ "cmd": "status" })) {
         if !VERSION_CHECKED.swap(true, Ordering::AcqRel) && helper_outdated(&resp) {
             return upgrade_running_helper(resp);

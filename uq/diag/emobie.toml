@@ -52,3 +52,17 @@ severity = "warn"
 title = "emobie's tray icon isn't available"
 means = "emobie couldn't add its icon to the system tray, so it can only be opened from the launcher or its shortcut."
 fix = "Check that a StatusNotifier tray is running (uQ's bar has one)."
+
+[[code]]
+id = "EMOBIE-008"
+severity = "warn"
+title = "emobie's helper recovered keyboard reading"
+means = "emobie-inputd found a key it thought was still held after its release was lost, or an input device that kept waking it with nothing to read. It cleared the key or reopened the device. Before this, a stuck Ctrl, Alt or Super made macros stop expanding until that key was pressed again."
+fix = "Nothing to do. If it repeats often for the same device, report it with `uqctl report`."
+
+[[code]]
+id = "EMOBIE-009"
+severity = "warn"
+title = "emobie removed an old input helper"
+means = "An input helper copied into ~/.local/bin by an older emobie was running instead of the one your package installs, so updates never reached it. emobie removed that copy and its user service file, and the package's helper now runs."
+fix = "Nothing to do."

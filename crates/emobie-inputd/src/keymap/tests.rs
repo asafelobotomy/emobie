@@ -127,3 +127,25 @@ fn autorepeated_modifier_is_released_by_one_up() {
     km.update_key(42, false); // spurious Up for a key never pressed
     assert_eq!(km.key_utf8(30).as_deref(), Some("a"));
 }
+
+#[test]
+fn lost_ctrl_release_is_cleared_by_reconcile() {
+    let km = with_layout("us", "", 0);
+    let ctrl = 29;
+    km.update_key(ctrl, true);
+    assert!(km.shortcut_modifier_held());
+    // The release was lost; the kernel reports nothing down.
+    assert_eq!(km.release_keys_not_in(&HashSet::new()), 1);
+    assert!(!km.shortcut_modifier_held());
+    assert!(!km.any_held());
+}
+
+#[test]
+fn reconcile_keeps_keys_still_down() {
+    let km = with_layout("us", "", 0);
+    let ctrl = 29;
+    km.update_key(ctrl, true);
+    let down: HashSet<u16> = [ctrl].into_iter().collect();
+    assert_eq!(km.release_keys_not_in(&down), 0);
+    assert!(km.shortcut_modifier_held());
+}

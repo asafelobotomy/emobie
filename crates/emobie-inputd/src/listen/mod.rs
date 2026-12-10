@@ -9,7 +9,8 @@ mod keys;
 
 pub use devices::can_listen;
 
-use evdev::{Device, InputEventKind};
+use evdev::raw_stream::RawDevice;
+use evdev::{InputEventKind, Synchronization};
 use keys::{expire_stale_pending, handle_key, trim_buffer, PendingExpand};
 use nix::poll::{poll, PollFd, PollFlags, PollTimeout};
 use std::collections::HashSet;
@@ -67,7 +68,7 @@ pub fn ensure_running() {
 
 /// Wait until the device has input (or the timeout elapses). Returns true when
 /// there is something to read or the fd reported an error/hangup.
-fn wait_readable(device: &Device) -> bool {
+fn wait_readable(device: &RawDevice) -> bool {
     // SAFETY: `device` owns the fd and outlives this call.
     let fd = unsafe { BorrowedFd::borrow_raw(device.as_raw_fd()) };
     let mut fds = [PollFd::new(fd, PollFlags::POLLIN)];
@@ -109,6 +110,63 @@ fn sleep_until_rescan(interval: Duration) {
             return;
         }
         thread::sleep(Duration::from_millis(100));
+    }
+}
+
+/// Wake-ups in a row that read nothing before a device counts as spinning.
+const SPIN_LIMIT: u32 = 50;
+/// Pause before a spinning device is reopened, so it can't eat a CPU core.
+const SPIN_BACKOFF: Duration = Duration::from_secs(2);
+
+/// Counts poll wake-ups that read no events. A device whose fd keeps polling
+/// readable with nothing to read would otherwise loop without ever blocking.
+#[derive(Default)]
+struct SpinGuard {
+    empty_in_a_row: u32,
+}
+
+impl SpinGuard {
+    /// Record one read; true once the device has spun `SPIN_LIMIT` times in a row.
+    fn empty_read(&mut self, empty: bool) -> bool {
+        if empty {
+            self.empty_in_a_row += 1;
+        } else {
+            self.empty_in_a_row = 0;
+        }
+        self.empty_in_a_row >= SPIN_LIMIT
+    }
+}
+
+/// Last time any key event arrived (ms since the epoch).
+static LAST_KEY_EVENT_MS: AtomicU64 = AtomicU64::new(0);
+/// Set after a SYN_DROPPED so the next scan reconciles held keys at once.
+static RECONCILE_NOW: AtomicBool = AtomicBool::new(false);
+/// Keys must be quiet this long before held keys are checked against the kernel.
+const RECONCILE_QUIET_MS: u64 = 1_500;
+
+/// Keys the keymap thinks are held but no keyboard reports down lost their
+/// release (device reopened mid-press, suspend, SYN_DROPPED). Left alone, a
+/// stuck Ctrl/Alt/Super makes every key look like a shortcut and no trigger
+/// matches until that modifier is pressed again.
+fn reconcile_held() {
+    let force = RECONCILE_NOW.swap(false, Ordering::AcqRel);
+    let keymap = crate::keymap::shared();
+    if !keymap.any_held() {
+        return;
+    }
+    let quiet = keys::now_ms().saturating_sub(LAST_KEY_EVENT_MS.load(Ordering::Relaxed));
+    if !force && quiet < RECONCILE_QUIET_MS {
+        return;
+    }
+    let Some(down) = devices::keys_down() else {
+        return;
+    };
+    let _gate = KEY_HANDLER.lock().unwrap_or_else(|e| e.into_inner());
+    let released = keymap.release_keys_not_in(&down);
+    if released > 0 {
+        crate::diag::problem(crate::diag::Level::WARN, &format!(
+            "[EMOBIE-008] {released} key(s) were stuck down after a lost release; cleared"
+        ));
     }
 }
 
@@ -174,7 +232,8 @@ fn spawn_device_thread(
             let keymap = crate::keymap::shared();
             let epoch = RESUME_EPOCH.load(Ordering::Acquire);
             let result = (|| -> Result<(), ()> {
-                let mut device = Device::open(&path).map_err(|_| ())?;
+                let mut device = RawDevice::open(&path).map_err(|_| ())?;
+                let mut spin = SpinGuard::default();
                 loop {
                     if stop.load(Ordering::Relaxed) || RESUME_EPOCH.load(Ordering::Acquire) != epoch {
                         return Ok(());
@@ -192,26 +251,50 @@ fn spawn_device_thread(
                     if !wait_readable(&device) {
                         continue;
                     }
-                    let events = match device.fetch_events() {
-                        Ok(events) => events,
+                    // Raw reads, not evdev's synced stream: the synced stream holds a
+                    // frame back until its SYN_REPORT (a key release could wait for the
+                    // next key) and replays state after SYN_DROPPED itself. Keys only
+                    // need the events; a lost release is repaired by `reconcile_held`.
+                    let events: Vec<_> = match device.fetch_events() {
+                        Ok(events) => events.collect(),
                         Err(_) => {
                             thread::sleep(Duration::from_millis(50));
                             return Err(());
                         }
                     };
+                    if spin.empty_read(events.is_empty()) {
+                        crate::diag::problem(crate::diag::Level::WARN, &format!(
+                            "[EMOBIE-008] {} kept waking with nothing to read; reopening it",
+                            device.name().unwrap_or("input device")
+                        ));
+                        thread::sleep(SPIN_BACKOFF);
+                        return Err(());
+                    }
                     keymap.reload_if_layout_changed();
                     for event in events {
-                        if let InputEventKind::Key(key) = event.kind() {
-                            let _gate = KEY_HANDLER.lock().unwrap_or_else(|e| e.into_inner());
-                            handle_key(
-                                key,
-                                event.value(),
-                                keymap,
-                                &enabled,
-                                &buffer,
-                                &trie,
-                                &pending,
-                            );
+                        match event.kind() {
+                            InputEventKind::Key(key) => {
+                                let _gate = KEY_HANDLER.lock().unwrap_or_else(|e| e.into_inner());
+                                LAST_KEY_EVENT_MS.store(keys::now_ms(), Ordering::Relaxed);
+                                handle_key(
+                                    key,
+                                    event.value(),
+                                    keymap,
+                                    &enabled,
+                                    &buffer,
+                                    &trie,
+                                    &pending,
+                                );
+                            }
+                            // The kernel dropped events: what was typed is unknown.
+                            InputEventKind::Synchronization(Synchronization::SYN_DROPPED) => {
+                                let _gate = KEY_HANDLER.lock().unwrap_or_else(|e| e.into_inner());
+                                if let Ok(mut guard) = buffer.lock() {
+                                    guard.clear();
+                                }
+                                RECONCILE_NOW.store(true, Ordering::Release);
+                            }
+                            _ => {}
                         }
                     }
                 }
@@ -239,6 +322,7 @@ fn spawn_listener(enabled: Arc<AtomicBool>, trie: Arc<Mutex<TriggerTrie>>, stop:
                 thread::sleep(DISABLED_RECHECK);
                 continue;
             }
+            reconcile_held();
             let paths = list_input_paths();
             if paths.is_empty() {
                 sleep_until_rescan(HOTPLUG_INTERVAL);
@@ -265,4 +349,22 @@ fn spawn_listener(enabled: Arc<AtomicBool>, trie: Arc<Mutex<TriggerTrie>>, stop:
             sleep_until_rescan(HOTPLUG_INTERVAL);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SpinGuard, SPIN_LIMIT};
+
+    #[test]
+    fn spin_guard_trips_only_on_empty_reads_in_a_row() {
+        let mut guard = SpinGuard::default();
+        for _ in 0..SPIN_LIMIT - 1 {
+            assert!(!guard.empty_read(true));
+        }
+        assert!(!guard.empty_read(false));
+        for _ in 0..SPIN_LIMIT - 1 {
+            assert!(!guard.empty_read(true));
+        }
+        assert!(guard.empty_read(true));
+    }
 }

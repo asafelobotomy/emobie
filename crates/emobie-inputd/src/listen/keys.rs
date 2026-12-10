@@ -55,7 +55,7 @@ const FIRST_BUTTON_CODE: u16 = 0x100;
 const TOUCH_AFTER_TYPING_GRACE_MS: u64 = 1_000;
 static LAST_KEY_PRESS_MS: AtomicU64 = AtomicU64::new(0);
 
-fn now_ms() -> u64 {
+pub(super) fn now_ms() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)

@@ -188,6 +188,32 @@ impl KeymapState {
         }
     }
 
+    /// True while any key is recorded as held.
+    pub fn any_held(&self) -> bool {
+        self.pressed.lock().map(|set| !set.is_empty()).unwrap_or(false)
+    }
+
+    /// Release every key recorded as held that is not in `down` (what the
+    /// kernel reports pressed). Returns how many were released.
+    pub fn release_keys_not_in(&self, down: &HashSet<u16>) -> usize {
+        let stale: Vec<u16> = match self.pressed.lock() {
+            Ok(mut set) => {
+                let stale: Vec<u16> = set.iter().copied().filter(|c| !down.contains(c)).collect();
+                for code in &stale {
+                    set.remove(code);
+                }
+                stale
+            }
+            Err(_) => return 0,
+        };
+        if let Ok(mut guard) = self.state.lock() {
+            for code in &stale {
+                guard.update_key(xkb_code(*code), KeyDirection::Up);
+            }
+        }
+        stale.len()
+    }
+
     /// True while Ctrl, Alt or Super is held (AltGr / Level3 is not a shortcut).
     pub fn shortcut_modifier_held(&self) -> bool {
         let Ok(guard) = self.state.lock() else {
