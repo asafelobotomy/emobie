@@ -58,6 +58,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.6" date="2026-12-10">
+      <description>
+        <p>Macros expand reliably again: an old input helper left by earlier versions is replaced by the installed one, a stuck Ctrl, Alt or Super key no longer stops expansions, a busy input device can no longer keep the helper spinning, and the faster clipboard path works inside the helper's sandbox.</p>
+      </description>
+    </release>
     <release version="0.11.5" date="2026-12-07">
       <description>
         <p>Security update of the serde_json library (RUSTSEC-2026-0649, RUSTSEC-2026-0650); uQ's shared kits are current.</p>

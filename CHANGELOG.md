@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.6] - 2026-12-10
+
+### Fixed
+
+- **An old input helper no longer outlives updates.** Before 0.11.4, Grant could copy the
+  helper into `~/.local/bin` with its own user service file, which runs instead of the one the
+  package installs. Every update then restarted that same old copy, so fixes never arrived.
+  When the package's helper is installed, emobie now removes that copy and its service file
+  (and the copies it staged in `~/.local/share/emobie`) and starts the package's helper.
+  uQ shows this once as EMOBIE-009.
+- **Macros only expanding sometimes.** When the helper missed a key's release (a device
+  reopened mid-press, suspend, or the kernel dropping events), it kept the key as held. A
+  stuck Ctrl, Alt or Super made every key look like a shortcut, so no trigger matched until
+  that key was pressed again. The helper now checks held keys against the kernel once typing
+  pauses and clears any whose release was lost (EMOBIE-008).
+- **The helper reads keys as they arrive.** It no longer waits for the end of an input frame,
+  which could hold a key's release until the next key, and an input device that keeps waking
+  it with nothing to read is reopened after a pause instead of keeping a CPU core busy
+  (EMOBIE-008). One such helper used a whole core for 14 hours.
+- **The faster clipboard path works again.** `wl-copy` keeps the copied text in a temporary
+  folder, and the helper's sandbox makes `/tmp` read-only, so every expansion fell back to the
+  slower path. The service now gives it the helper's own runtime folder (`TMPDIR`).
+
 ### Changed
 
 - Settings › Expand as you type says what the permission allows: it goes to your account, so
