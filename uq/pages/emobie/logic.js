@@ -1,6 +1,7 @@
 // Pure logic of the Emoji and macros page: reading `emobie status`, wording, and checking what
 // the person typed before a command is run. No Qt calls, so Node can test it.
 .pragma library
+.import "uq-page.js" as UqPage
 
 // Words for each setting (the CLI has keys, values and rules; the page has people's words).
 var META = {
@@ -28,7 +29,7 @@ function metaOf(key) {
 }
 
 function isObject(v) {
-    return v !== null && typeof v === "object" && !Array.isArray(v);
+    return UqPage.isObject(v);
 }
 
 // A view with nothing in it, so every tab has something to read whatever happened.
@@ -69,7 +70,7 @@ function row(view, key) {
 }
 
 function isCancelled(result) {
-    return !!(result && result.cancelled);
+    return UqPage.isCancelled(result);
 }
 
 // A write's answer: emobie prints {ok, error} even when it refuses.
