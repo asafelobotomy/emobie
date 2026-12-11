@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.7] - 2026-12-11
+
 - **Settings page looks like uQ's own.** Every setting row has an icon (SettingLine takes iconName). The page test stubs move to uq-pagetest 1.1.0, whose SettingRow takes iconName.
 
 ## [0.11.6] - 2026-12-10
