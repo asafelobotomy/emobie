@@ -23,7 +23,7 @@ version = "1.0.0"
 files = ["src-tauri/src/uq_fs.rs"]
 
 [uq-pagetest]
-version = "1.0.0"
+version = "1.1.0"
 dir = "tests/uq"
 
 [uq-page]

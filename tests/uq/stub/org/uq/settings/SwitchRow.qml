@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' SwitchRow: a label and a switch that shows `value` again after
 // a flip, until the page changes `value`.
 import QtQuick

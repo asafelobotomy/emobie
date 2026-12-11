@@ -13,6 +13,8 @@ ColumnLayout {
     required property var host
     required property string rowKey
     property string settingId: ""
+    /// The row's icon.
+    property string iconName: ""
 
     readonly property var row: Logic.row(line.host.view, line.rowKey)
     readonly property var meta: Logic.metaOf(line.rowKey)
@@ -27,6 +29,7 @@ ColumnLayout {
         visible: line.row.type === "bool"
         settingId: line.settingId
         label: line.meta.label
+        iconName: line.iconName
         highlight: line.host.highlight
         value: line.row.value === true
         enabled: line.free
@@ -38,6 +41,7 @@ ColumnLayout {
         visible: line.row.type === "enum"
         settingId: line.settingId
         label: line.meta.label
+        iconName: line.iconName
         highlight: line.host.highlight
         Layout.fillWidth: true
         ChoiceBox {
@@ -54,6 +58,7 @@ ColumnLayout {
         visible: line.row.type === "int"
         settingId: line.settingId
         label: line.meta.label
+        iconName: line.iconName
         highlight: line.host.highlight
         from: line.row.min === undefined ? 0 : line.row.min
         to: line.row.max === undefined ? 1 : line.row.max
@@ -70,6 +75,7 @@ ColumnLayout {
         visible: line.row.type === "hotkey"
         settingId: line.settingId
         label: line.meta.label
+        iconName: line.iconName
         highlight: line.host.highlight
         Layout.fillWidth: true
         QQC2.TextField {

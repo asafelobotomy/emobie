@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' ValueSlider: `chosen` fires 400 ms after the last move.
 import QtQuick
 import QtQuick.Controls as QQC2

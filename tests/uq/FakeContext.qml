@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // A stand-in for the `ctx` uQ Settings gives a page (docs/settings-pages.md), for a page's own
 // QML tests. Answers come later (never during the call), as in Settings.
 //

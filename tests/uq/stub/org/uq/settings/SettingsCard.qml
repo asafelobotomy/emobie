@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' SettingsCard (uq_api = 2): a titled group of rows, with
 // optional buttons beside the title and a one-line `help`.
 import QtQuick

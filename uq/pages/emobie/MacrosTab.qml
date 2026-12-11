@@ -38,6 +38,7 @@ SettingsTab {
         SettingRow {
             settingId: "macros"
             label: "Macros"
+            iconName: "format-text-code"
             highlight: tab.host.highlight
             visible: tab.host.ready
             Layout.fillWidth: true
@@ -80,6 +81,7 @@ SettingsTab {
         SettingRow {
             settingId: "add-macro"
             label: "Trigger"
+            iconName: "input-keyboard"
             highlight: tab.host.highlight
             QQC2.TextField {
                 id: trigger
@@ -92,6 +94,7 @@ SettingsTab {
         }
         SettingRow {
             label: "Expands to"
+            iconName: "go-next"
             QQC2.TextField {
                 id: expansion
                 objectName: "add-expansion"

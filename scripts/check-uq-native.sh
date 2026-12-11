@@ -121,6 +121,22 @@ declare -A SUMS=(
     [uq-pagetest/1.0.0/stub/org/uq/settings/qmldir]=3818a7c447eb1b72ae1a450ae36f645d6eab988192e676a04e56a5418783f9d7
     [uq-pagetest/1.0.0/toml-lite.mjs]=b40aba0cfdf36af57b91bba31cd99f1dd253c12b1313b7eeaeb9940249a2138f
     [uq-pagetest/1.0.0/tst_components.qml]=a57016abb260c15c01d51040184a030ff7b3505ae762aba881bbcbf730956b5b
+    [uq-pagetest/1.1.0/FakeContext.qml]=a704c7fbe7d1547550881735ad6a77fd0f51c8ffbe9341a67626328a710d0bd7
+    [uq-pagetest/1.1.0/load-logic.mjs]=d235bfa5ae621dc1255637c6032cd6dd198da33312a1442f42a1daf848dd19d0
+    [uq-pagetest/1.1.0/stub/org/uq/settings/ErrorCard.qml]=f2a74a92a636315ff8a10f8e53d0d76d8d7e10056e908e27e26fda74fe687b89
+    [uq-pagetest/1.1.0/stub/org/uq/settings/HelpTip.qml]=96c906ddda5b0140013e6670f1866aa31ce389028b440cacc86e53e97ec67e0c
+    [uq-pagetest/1.1.0/stub/org/uq/settings/SettingRow.qml]=cebc710498f6041bc05945103c6e0051f7320951886df42b00f2285d4384ffbe
+    [uq-pagetest/1.1.0/stub/org/uq/settings/SettingsCard.qml]=a6adf5819c88d2e0d06bd7e15db30f2c75770b73fce7768bfa96b1b6973f27fd
+    [uq-pagetest/1.1.0/stub/org/uq/settings/SettingsPage.qml]=002aa7daa746146e5f931f65ac8133a3448e22bef9dff0c040a739026f063737
+    [uq-pagetest/1.1.0/stub/org/uq/settings/SettingsTab.qml]=76fc00de1612f505fa06a40ce1a5eb978268253cd0286d97380e9f55c7943b0c
+    [uq-pagetest/1.1.0/stub/org/uq/settings/SwitchRow.qml]=bcc00c29e567dde139056ce1e5889d8f0213026ae6ec0f9da4bfd4444ba05ef2
+    [uq-pagetest/1.1.0/stub/org/uq/settings/UqAppIcon.qml]=cdea1e1cca18efe05bd6c0287d654b773db9dfdde6b772ea08ae468381738286
+    [uq-pagetest/1.1.0/stub/org/uq/settings/UqComboBox.qml]=ad16d8c395230e17e5f3e0d2b4f3c800ed7713749fdf5b6f6e78f068d90b76d1
+    [uq-pagetest/1.1.0/stub/org/uq/settings/UqLabel.qml]=877ef30b95baeb2d9b1928e5e164bff39a5b518439843aef98c14f9ba9c1fa11
+    [uq-pagetest/1.1.0/stub/org/uq/settings/ValueSlider.qml]=893385514aed7fed341fa853dd2fbabec4aaf9d092a306e77c855f0113838a8c
+    [uq-pagetest/1.1.0/stub/org/uq/settings/qmldir]=d7564055290fa6c9eba0d099d524d6511fecb88873d00d1dc474f9c36555b879
+    [uq-pagetest/1.1.0/toml-lite.mjs]=215002e1c5d7fd3cfcf533d223ad53d8ac075e27701e065dbf5e78b62d2540ec
+    [uq-pagetest/1.1.0/tst_components.qml]=c7dd099cbd4834b0bc8b4243fa2015cf485fc448ae235515776c0952e81eddc6
 )
 declare -A KIT_DIR=([uq-theme]=native/uq-theme [uq-diag]=native/uq-diag [uq-consts]=native/uq-consts [uq-tokens]=web/uq-tokens [uq-loc]=native/uq-loc [uq-fs]=native/uq-fs [uq-page]=native/uq-page [uq-wheel]=native/uq-wheel [uq-copy]=native/uq-copy [uq-qml]=native/uq-qml [uq-handoff]=native/uq-handoff [uq-qtapp]=native/uq-qtapp [uq-aur]=native/uq-aur [uq-pagetest]=templates/settings-page-tests)
 declare -A KIT_HEAD=([uq-theme]=uq_theme.rs [uq-diag]=uq_diag.rs [uq-consts]=uq_consts.rs [uq-tokens]=uq-tokens.js [uq-loc]=check-loc.sh [uq-fs]=uq_fs.rs [uq-page]=uq-page.js [uq-wheel]=uqwheel.h [uq-copy]=UqCopy.qml [uq-qml]=UqMenuItem.qml [uq-handoff]=uq_handoff.rs [uq-qtapp]=uqsettings.h [uq-aur]=aur-files.sh [uq-pagetest]=FakeContext.qml)

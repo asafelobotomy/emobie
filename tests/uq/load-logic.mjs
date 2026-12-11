@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Loads a page's logic.js for Node tests. logic.js starts `.pragma library` and makes no Qt
 // calls, so dropping the `.pragma` line leaves plain JavaScript. It runs as the body of a function
 // (same realm as the tests, so results compare with deepEqual) and the top-level `function` and

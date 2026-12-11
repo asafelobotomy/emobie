@@ -36,6 +36,7 @@ SettingsTab {
         SettingRow {
             settingId: "deleted"
             label: "Deleted macros"
+            iconName: "user-trash"
             highlight: tab.host.highlight
             visible: tab.host.ready
             Layout.fillWidth: true

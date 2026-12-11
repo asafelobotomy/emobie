@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // The stub org.uq.settings module loads and each component has the documented API. A page's
 // repo can drop this file; it tests the stub, not the page.
 import QtQuick
@@ -25,6 +25,7 @@ Item {
             id: row
             settingId: "a"
             label: "A"
+            iconName: "folder"
             UqLabel {
                 text: "in the row"
             }
@@ -84,6 +85,8 @@ Item {
             compare(switchRow.toggle.checked, true);
             compare(slider.slider.value, 0.5);
             compare(card.title, "Failed");
+            compare(row.iconName, "folder");
+            verify(!row.wideControls);
         }
 
         function test_api2_layout() {
