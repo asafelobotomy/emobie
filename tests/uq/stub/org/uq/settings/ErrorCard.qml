@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' ErrorCard: a title and the error text, both plain text.
 import QtQuick
 import QtQuick.Layouts

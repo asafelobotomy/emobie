@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' HelpTip (uq_api = 2): a "?" whose tooltip is `tip`; hidden
 // when `tip` is empty.
 import QtQuick

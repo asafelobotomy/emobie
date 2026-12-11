@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Settings page looks like uQ's own.** Every setting row has an icon (SettingLine takes iconName). The page test stubs move to uq-pagetest 1.1.0, whose SettingRow takes iconName.
+
 ## [0.11.6] - 2026-12-10
 
 ### Fixed
@@ -76,7 +78,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `SECURITY.md` records why the glib advisory (GHSA-wrw7-89jp-8q8g) has no fixed version to
   move to and why emobie is not affected.
-
 
 ## [0.11.3] - 2026-12-04
 

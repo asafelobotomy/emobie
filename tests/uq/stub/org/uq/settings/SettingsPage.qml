@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' SettingsPage (uq_api = 2): the page's title and icon with a
 // row of tab buttons, then the current SettingsTab. A page with one shown tab has no buttons.
 import QtQuick

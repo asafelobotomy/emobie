@@ -1,4 +1,4 @@
-# uq-pagetest 1.0.0
+# uq-pagetest 1.1.0
 module org.uq.settings
 UqLabel 1.0 UqLabel.qml
 UqComboBox 1.0 UqComboBox.qml

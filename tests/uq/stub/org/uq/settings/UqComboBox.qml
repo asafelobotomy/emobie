@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // Test stand-in for uQ Settings' UqComboBox: a ComboBox whose value and rows are UqLabels.
 import QtQuick
 import QtQuick.Controls as QQC2

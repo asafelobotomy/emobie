@@ -1,4 +1,4 @@
-// uq-pagetest 1.0.0
+// uq-pagetest 1.1.0
 // A reader for the small TOML subset page.toml uses: comments, `key = value`, `[table]` and `[[array of tables]]`, strings
 // with escapes, arrays (also over several lines) and inline tables. Anything else throws, so the page can't quietly grow
 // past what this reads. (Node has no TOML parser.)

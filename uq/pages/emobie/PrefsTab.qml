@@ -33,28 +33,28 @@ SettingsTab {
             visible: tab.host.loading
             mutedColor: tab.host.mutedColor
         }
-        SettingLine { host: tab.host; rowKey: "theme"; settingId: "theme" }
-        SettingLine { host: tab.host; rowKey: "showTitleBar" }
-        SettingLine { host: tab.host; rowKey: "allowMultipleInstances" }
+        SettingLine { host: tab.host; rowKey: "theme"; iconName: "preferences-desktop-color"; settingId: "theme" }
+        SettingLine { host: tab.host; rowKey: "showTitleBar"; iconName: "window" }
+        SettingLine { host: tab.host; rowKey: "allowMultipleInstances"; iconName: "window-duplicate" }
     }
 
     SettingsCard {
         title: "Starting and opening"
         iconName: "system-run"
         help: "emobie applies these while it runs, and when it next starts if it isn't running."
-        SettingLine { host: tab.host; rowKey: "hotkey"; settingId: "hotkey" }
-        SettingLine { host: tab.host; rowKey: "launchOnStartup"; settingId: "launchOnStartup" }
-        SettingLine { host: tab.host; rowKey: "startMinimizedToTray" }
-        SettingLine { host: tab.host; rowKey: "checkUpdatesOnStartup" }
+        SettingLine { host: tab.host; rowKey: "hotkey"; iconName: "input-keyboard"; settingId: "hotkey" }
+        SettingLine { host: tab.host; rowKey: "launchOnStartup"; iconName: "system-run"; settingId: "launchOnStartup" }
+        SettingLine { host: tab.host; rowKey: "startMinimizedToTray"; iconName: "window-minimize" }
+        SettingLine { host: tab.host; rowKey: "checkUpdatesOnStartup"; iconName: "system-software-update" }
     }
 
     SettingsCard {
         title: "Macros and pasting"
         iconName: "input-keyboard"
-        SettingLine { host: tab.host; rowKey: "expandTriggerMode"; settingId: "expandTriggerMode" }
-        SettingLine { host: tab.host; rowKey: "expandKeepTriggerSpace" }
-        SettingLine { host: tab.host; rowKey: "pasteChordOverride"; settingId: "pasteChordOverride" }
-        SettingLine { host: tab.host; rowKey: "expandRestoreClipboard" }
+        SettingLine { host: tab.host; rowKey: "expandTriggerMode"; iconName: "input-keyboard"; settingId: "expandTriggerMode" }
+        SettingLine { host: tab.host; rowKey: "expandKeepTriggerSpace"; iconName: "format-text-code" }
+        SettingLine { host: tab.host; rowKey: "pasteChordOverride"; iconName: "edit-paste"; settingId: "pasteChordOverride" }
+        SettingLine { host: tab.host; rowKey: "expandRestoreClipboard"; iconName: "edit-copy" }
     }
 
     SettingsCard {
@@ -70,6 +70,7 @@ SettingsTab {
                 required property var modelData
                 settingId: permRow.modelData[0] === "autoPasteOnCopy" ? "permissions" : ""
                 label: permRow.modelData[1]
+                iconName: permRow.modelData[0] === "autoPasteOnCopy" ? "edit-paste" : "input-keyboard"
                 highlight: tab.host.highlight
                 UqLabel {
                     objectName: "perm-" + permRow.modelData[0]
@@ -121,6 +122,7 @@ SettingsTab {
         SettingRow {
             settingId: "excluded"
             label: "Add an app"
+            iconName: "list-add"
             highlight: tab.host.highlight
             QQC2.TextField {
                 id: appName
@@ -158,11 +160,11 @@ SettingsTab {
         title: "Emoji palette"
         iconName: "view-grid"
         help: "How the palette itself looks and what it remembers. The emoji are in emobie."
-        SettingLine { host: tab.host; rowKey: "emojiSize" }
-        SettingLine { host: tab.host; rowKey: "sortBy" }
-        SettingLine { host: tab.host; rowKey: "skinTone" }
-        SettingLine { host: tab.host; rowKey: "recentMax" }
-        SettingLine { host: tab.host; rowKey: "favoriteEmojiMacros" }
-        SettingLine { host: tab.host; rowKey: "emoticonStyle" }
+        SettingLine { host: tab.host; rowKey: "emojiSize"; iconName: "zoom-in" }
+        SettingLine { host: tab.host; rowKey: "sortBy"; iconName: "view-sort" }
+        SettingLine { host: tab.host; rowKey: "skinTone"; iconName: "preferences-desktop-color" }
+        SettingLine { host: tab.host; rowKey: "recentMax"; iconName: "document-open-recent" }
+        SettingLine { host: tab.host; rowKey: "favoriteEmojiMacros"; iconName: "starred-symbolic" }
+        SettingLine { host: tab.host; rowKey: "emoticonStyle"; iconName: "face-smile" }
     }
 }
