@@ -19,6 +19,6 @@ jobs:
     permissions:
       contents: write # create the tag
       actions: write # start release.yml
-    uses: asafelobotomy/uq/.github/workflows/app-tag-release.yml@0631a3370879a92618c17c11bd22fd340114161e # v0.3.85
+    uses: asafelobotomy/uq/.github/workflows/app-tag-release.yml@7c796af2959c8fefedb81780076696707bb7097c # v0.3.86
     with:
       version-file: package.json
