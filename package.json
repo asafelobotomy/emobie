@@ -22,7 +22,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@fontsource/ubuntu": "^5.3.0",
+    "@fontsource/ubuntu": "^5.3.1",
     "@fontsource/ubuntu-mono": "^5.3.0",
     "@tauri-apps/api": "~2.12.0",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
