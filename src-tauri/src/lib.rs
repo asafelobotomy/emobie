@@ -6,6 +6,7 @@ mod input_helper;
 mod pin;
 mod prefs;
 mod prefs_watch;
+mod problem;
 mod tray;
 mod updates;
 mod uq_desktop;
@@ -15,6 +16,10 @@ mod uq_tokens;
 /// uQ's log format and crash records (uQ's `native/uq-diag`, vendored unchanged).
 #[rustfmt::skip]
 pub mod uq_diag;
+/// The same for lines written without tracing.
+#[rustfmt::skip]
+#[allow(dead_code)]
+mod uq_problem;
 mod uq_fs; // uQ's native/uq-fs, vendored unchanged
 
 
@@ -118,6 +123,7 @@ pub fn run() {
             tray_status,
             release_single_instance_lock,
             quit_app,
+            problem::log_problem,
             pin::apply_window_pin,
             pin::pin_capability,
             pin::pin_gnome_setup,

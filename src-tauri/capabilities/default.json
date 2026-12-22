@@ -27,6 +27,7 @@
     "allow-open-release-page",
     "allow-release-single-instance-lock",
     "allow-quit-app",
+    "allow-log-problem",
     "allow-load-preference-snapshots",
     "allow-save-durable-preferences",
     "allow-apply-window-pin",

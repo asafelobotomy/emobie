@@ -1,4 +1,4 @@
-//! uq-diag 1.0.1
+//! uq-diag 1.1.2
 //!
 //! uQ's log format and crash records for a Rust program. Vendor this file unchanged (see uQ's
 //! `native/uq-diag/README.md`); it needs only `tracing`, `tracing-subscriber` (with `env-filter`)
@@ -16,7 +16,7 @@
 //! Problems page can say what each one means.
 
 use std::fmt;
-use std::io::{IsTerminal, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -27,7 +27,15 @@ use tracing_subscriber::fmt::{FmtContext, FormatEvent, FormatFields};
 use tracing_subscriber::registry::LookupSpan;
 
 /// The version of this file; `check-uq-diag.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.0.1";
+pub const VERSION: &str = "1.1.2";
+
+/// Whether stderr is the journal stream `JOURNAL_STREAM` names (`device:inode`). A program whose
+/// stderr another one reads inherits the variable too, but not the stream: it writes for people.
+fn stderr_is_journal() -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let named = std::env::var("JOURNAL_STREAM").unwrap_or_default();
+    std::fs::metadata("/proc/self/fd/2").is_ok_and(|m| named == format!("{}:{}", m.dev(), m.ino()))
+}
 
 /// How lines look: [`Style::Journal`] under systemd, [`Style::Terminal`] otherwise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,9 +45,9 @@ pub enum Style {
 }
 
 impl Style {
-    /// `Journal` when stderr is systemd's journal stream (`JOURNAL_STREAM` set, not a terminal).
+    /// `Journal` when stderr is systemd's journal stream.
     pub fn detect() -> Style {
-        if std::env::var_os("JOURNAL_STREAM").is_some() && !std::io::stderr().is_terminal() {
+        if stderr_is_journal() {
             Style::Journal
         } else {
             Style::Terminal
@@ -169,6 +177,14 @@ pub fn crash_dir_from(get: &dyn Fn(&str) -> Option<String>) -> PathBuf {
     state.join("uq/crashes")
 }
 
+/// Whether the program has a home folder to keep records in. systemd gives a system service that
+/// runs as root none, and its private /tmp is gone when it stops: such a crash goes to the log whole.
+fn has_home(get: &dyn Fn(&str) -> Option<String>) -> bool {
+    ["XDG_STATE_HOME", "HOME"]
+        .iter()
+        .any(|k| get(k).is_some_and(|v| Path::new(&v).is_absolute()))
+}
+
 /// What a panic leaves behind, as `crash.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PanicRecord {
@@ -217,10 +233,20 @@ impl PanicRecord {
 /// Write `rec` as `<dir>/<program>-<time>-<pid>/crash.json` (through a temporary file, so uQ
 /// never reads half of one); the folder's path.
 pub fn save_panic(dir: &Path, rec: &PanicRecord) -> std::io::Result<PathBuf> {
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
     let folder = dir.join(format!("{}-{}-{}", rec.program, rec.time, rec.pid));
-    std::fs::create_dir_all(&folder)?;
+    // Only for their owner: a message or a path may say more than others should read.
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(&folder)?;
     let tmp = folder.join(".crash.json.tmp");
-    let mut f = std::fs::File::create(&tmp)?;
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(&tmp)?;
     f.write_all(
         serde_json::to_string_pretty(&rec.to_json())
             .map_err(std::io::Error::other)?
@@ -261,6 +287,15 @@ pub fn install_panic_hook(program: &'static str) {
                     .unwrap_or_default(),
                 backtrace: std::backtrace::Backtrace::force_capture().to_string(),
             };
+            if !has_home(&|k| std::env::var(k).ok()) {
+                tracing::error!(
+                    "[CRASH-004] {program} stopped on an internal error at {}: {}\n{}",
+                    rec.location,
+                    rec.message,
+                    rec.backtrace
+                );
+                return default(info);
+            }
             match save_panic(&crash_dir(), &rec) {
                 Ok(p) => tracing::error!(
                     "[CRASH-004] {program} stopped on an internal error at {}: {}; report in {}",
@@ -323,5 +358,11 @@ mod tests {
         let back = PanicRecord::from_json(&serde_json::from_str(&text).unwrap()).unwrap();
         assert_eq!(back, rec);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_root_service_has_no_folder_for_records() {
+        assert!(!has_home(&|_| None));
+        assert!(has_home(&|k| (k == "HOME").then(|| "/home/a".into())));
     }
 }

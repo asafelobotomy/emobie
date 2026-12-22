@@ -8,6 +8,7 @@ import {
 } from "../lib/macroHelpers";
 import type { InputHelperStatus } from "../lib/inputHelper";
 import type { Preferences } from "../types/preferences";
+import { problem } from "../lib/problem";
 
 export type HelperSyncPrefs = Pick<
   Preferences,
@@ -122,7 +123,7 @@ export function useInputHelperSync({
         });
       } catch (error) {
         // Options are best-effort; older helpers may lack set_options.
-        if (isCurrent()) console.warn("input_helper_set_options failed", error);
+        if (isCurrent()) problem("[EMOBIE-012] could not pass the settings to the input helper", error);
       }
       if (!isCurrent()) return;
 

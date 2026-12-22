@@ -20,6 +20,7 @@ import { prepareInputHelperForPaste } from "../lib/inputHelperClient";
 import type { InputHelperStatus } from "../lib/inputHelper";
 import type { PinCapability } from "../hooks/useAlwaysOnTop";
 import type { UpdateCheckResult } from "../hooks/useUpdateCheck";
+import { problem } from "../lib/problem";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -156,7 +157,7 @@ export function SettingsPanel({
 
   const quitApp = () => {
     void invoke("quit_app").catch((error) => {
-      console.error("Failed to quit", error);
+      problem("[EMOBIE-012] could not quit", error);
     });
   };
 
