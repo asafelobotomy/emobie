@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { watchTokens } from "../vendor/uq-tokens/uq-tokens.js";
 import "../vendor/uq-tokens/uq-tokens.css";
+import "../vendor/uq-tokens/uq-scrollbar.css";
 import "../styles/uq.css";
 
 /**

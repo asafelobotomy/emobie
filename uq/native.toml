@@ -11,8 +11,8 @@ version = "1.2.0"
 files = ["src-tauri/src/uq_consts.rs", "crates/emobie-provider/src/uq_consts.rs"]
 
 [uq-tokens]
-version = "1.2.0"
-files = ["src/vendor/uq-tokens/uq-tokens.js"]
+version = "1.3.0"
+files = ["src/vendor/uq-tokens/uq-tokens.js", "src/vendor/uq-tokens/uq-scrollbar.css"]
 
 [uq-loc]
 version = "1.0.1"

@@ -35,7 +35,7 @@ function fakeRoot() {
 
 describe("vendored uq-tokens, wired as useUqTokens does", () => {
   it("is the pinned version", () => {
-    assert.equal(VERSION, "1.2.0");
+    assert.equal(VERSION, "1.3.0");
     assert.ok(PROPERTIES.includes("--uq-bg"));
   });
 

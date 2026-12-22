@@ -1,14 +1,16 @@
-// uq-tokens 1.2.0
+// uq-tokens 1.3.0
 // Applies uQ's theme tokens (~/.local/state/uq/theme/tokens.json) to a web page as CSS custom
 // properties. No dependencies, no file system access: the app passes the file text in.
 // Every value is validated before it is set, so a broken or hostile file cannot inject CSS.
 // This module never throws, never uses innerHTML or eval, and touches the root element only
 // through style.setProperty/removeProperty and setAttribute/removeAttribute.
 
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 export const VARIANT_ATTRIBUTE = "data-uq-variant";
 // Set to "off" on the root while the user has Highlight changed settings off in uQ (1.2.0).
 export const CHANGED_ATTRIBUTE = "data-uq-changed";
+// Set to "hide" on the root while scroll bars hide when nothing scrolls (1.3.0).
+export const SCROLL_ATTRIBUTE = "data-uq-scrollbar";
 
 // tokens.json `colors` keys. Each becomes --uq-<kebab-case key>; any other key is ignored.
 const COLOR_KEYS = [
@@ -23,7 +25,8 @@ const LENGTHS = [
     ["--uq-gap-in", "ui", "gap_in"],
     ["--uq-gap-out", "ui", "gap_out"],
     ["--uq-border-width", "ui", "border_width"],
-    ["--uq-font-size", "fonts", "size"]
+    ["--uq-font-size", "fonts", "size"],
+    ["--uq-scrollbar-size", "scrollbar", "size"]
 ];
 
 // [property, key in `fonts`]: emitted as a quoted family name.
@@ -114,6 +117,7 @@ export function clearTokens(root = defaultRoot()) {
         for (const p of PROPERTIES) root.style.removeProperty(p);
         root.removeAttribute(VARIANT_ATTRIBUTE);
         root.removeAttribute(CHANGED_ATTRIBUTE);
+        root.removeAttribute(SCROLL_ATTRIBUTE);
     } catch (e) { /* never throw */ }
 }
 
@@ -134,6 +138,8 @@ export function applyTokens(tokens, root = defaultRoot()) {
         else root.removeAttribute(VARIANT_ATTRIBUTE);
         if (tokens.highlight_changed === false) root.setAttribute(CHANGED_ATTRIBUTE, "off");
         else root.removeAttribute(CHANGED_ATTRIBUTE);
+        if (section(tokens, "scrollbar").auto_hide === true) root.setAttribute(SCROLL_ATTRIBUTE, "hide");
+        else root.removeAttribute(SCROLL_ATTRIBUTE);
     } catch (e) { /* never throw */ }
     return n;
 }
