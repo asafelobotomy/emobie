@@ -17,7 +17,7 @@ use std::collections::HashSet;
 use std::os::fd::{AsRawFd, BorrowedFd};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -86,8 +86,17 @@ static RESUME_EPOCH: AtomicU64 = AtomicU64::new(0);
 /// slot) before the rescan, and udev has re-announced devices.
 const RESUME_RESCAN_DELAY: Duration = Duration::from_millis(800);
 
+/// Wakes the hotplug scan from its wait on resume.
+static RESCAN_LOCK: Mutex<()> = Mutex::new(());
+static RESCAN: Condvar = Condvar::new();
+
 pub fn note_resume() {
-    RESUME_EPOCH.fetch_add(1, Ordering::AcqRel);
+    {
+        // Under the lock, so a scan about to wait can't miss it.
+        let _scan = RESCAN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        RESUME_EPOCH.fetch_add(1, Ordering::AcqRel);
+    }
+    RESCAN.notify_all();
     if let Some(pending) = PENDING_HOLDER.get() {
         if let Ok(mut guard) = pending.lock() {
             *guard = None;
@@ -103,13 +112,13 @@ pub fn note_resume() {
 /// Sleep for `interval`, returning early (after a short settle) on resume.
 fn sleep_until_rescan(interval: Duration) {
     let epoch = RESUME_EPOCH.load(Ordering::Acquire);
-    let deadline = Instant::now() + interval;
-    while Instant::now() < deadline {
-        if RESUME_EPOCH.load(Ordering::Acquire) != epoch {
-            thread::sleep(RESUME_RESCAN_DELAY);
-            return;
-        }
-        thread::sleep(Duration::from_millis(100));
+    let scan = RESCAN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let waited = RESCAN.wait_timeout_while(scan, interval, |()| {
+        RESUME_EPOCH.load(Ordering::Acquire) == epoch
+    });
+    let resumed = waited.is_ok_and(|(_, timeout)| !timeout.timed_out());
+    if resumed {
+        thread::sleep(RESUME_RESCAN_DELAY);
     }
 }
 
@@ -353,7 +362,19 @@ fn spawn_listener(enabled: Arc<AtomicBool>, trie: Arc<Mutex<TriggerTrie>>, stop:
 
 #[cfg(test)]
 mod tests {
-    use super::{SpinGuard, SPIN_LIMIT};
+    use super::{note_resume, sleep_until_rescan, SpinGuard, RESUME_RESCAN_DELAY, SPIN_LIMIT};
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn a_resume_ends_the_wait_between_scans() {
+        let start = Instant::now();
+        let waiting = std::thread::spawn(|| sleep_until_rescan(Duration::from_secs(20)));
+        std::thread::sleep(Duration::from_millis(50));
+        note_resume();
+        waiting.join().unwrap();
+        assert!(start.elapsed() >= RESUME_RESCAN_DELAY);
+        assert!(start.elapsed() < Duration::from_secs(10));
+    }
 
     #[test]
     fn spin_guard_trips_only_on_empty_reads_in_a_row() {
