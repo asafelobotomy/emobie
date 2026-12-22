@@ -20,6 +20,9 @@ import { prepareInputHelperForPaste } from "../lib/inputHelperClient";
 import type { InputHelperStatus } from "../lib/inputHelper";
 import type { PinCapability } from "../hooks/useAlwaysOnTop";
 import type { UpdateCheckResult } from "../hooks/useUpdateCheck";
+import { ChangedMark, ChangesContext } from "./ChangedMark";
+import { DEFAULT_PREFERENCES } from "../types/preferences";
+import type { SettingName } from "../lib/changedPreferences";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -160,139 +163,167 @@ export function SettingsPanel({
     });
   };
 
+  // Each through its own handler: some do more than keep the value.
+  const putBack = (name: SettingName) => {
+    const standard = DEFAULT_PREFERENCES;
+    const handlers: Partial<Record<SettingName, () => void>> = {
+      theme: () => onTheme(standard.theme),
+      emojiSize: () => onEmojiSize(standard.emojiSize),
+      recentMax: () => onRecentMax(standard.recentMax),
+      skinTone: () => onSkinTone(standard.skinTone),
+      hotkey: () => onHotkey(standard.hotkey),
+      showTitleBar: () => onShowTitleBar(standard.showTitleBar),
+      launchOnStartup: () => onLaunchOnStartup(standard.launchOnStartup),
+      startMinimizedToTray: () => onStartMinimizedToTray(standard.startMinimizedToTray),
+      allowMultipleInstances: () => onAllowMultipleInstances(standard.allowMultipleInstances),
+      sortBy: () => onSortBy(standard.sortBy),
+      favoriteEmojiMacros: () => onFavoriteEmojiMacros(standard.favoriteEmojiMacros),
+      emoticonStyle: () => onEmoticonStyle(standard.emoticonStyle),
+      autoPasteOnCopy: () => onAutoPasteOnCopy(standard.autoPasteOnCopy),
+      expandRestoreClipboard: () => onExpandRestoreClipboard(standard.expandRestoreClipboard),
+      pasteChordOverride: () => onPasteChordOverride(standard.pasteChordOverride),
+      checkUpdatesOnStartup: () => onCheckUpdatesOnStartup(standard.checkUpdatesOnStartup),
+    };
+    (handlers[name] ?? (() => updatePrefs({ [name]: standard[name] })))();
+  };
+
   return (
-    <div
-      className="settings-overlay"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
+    <ChangesContext value={{ prefs, putBack }}>
       <div
-        ref={panelRef}
-        className="settings-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
+        className="settings-overlay"
+        role="presentation"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
       >
-        <h2 id={titleId}>Preferences</h2>
-        <SettingsLifecycleHints
-          trayUnavailable={trayUnavailable}
-          trayDetail={trayDetail}
-          pinLimited={Boolean(
-            prefs.pinned && pinCapability && !pinCapability.reliable,
-          )}
-          pinDetail={pinCapability?.detail ?? null}
-          pinGnomeSetupNeeded={Boolean(pinCapability?.gnomeSetupNeeded)}
-          onRefreshPinCapability={onRefreshPinCapability}
-          prefsError={prefsError}
-          autostartError={autostartError}
-          multiInstanceEnabled={prefs.allowMultipleInstances}
-        />
-
-        {updateInfo ? (
-          <UpdateBanner
-            updateInfo={updateInfo}
-            onDismissUpdate={onDismissUpdate}
-            onOpenRelease={onOpenRelease}
+        <div
+          ref={panelRef}
+          className="settings-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+        >
+          <h2 id={titleId}>Preferences</h2>
+          <SettingsLifecycleHints
+            trayUnavailable={trayUnavailable}
+            trayDetail={trayDetail}
+            pinLimited={Boolean(
+              prefs.pinned && pinCapability && !pinCapability.reliable,
+            )}
+            pinDetail={pinCapability?.detail ?? null}
+            pinGnomeSetupNeeded={Boolean(pinCapability?.gnomeSetupNeeded)}
+            onRefreshPinCapability={onRefreshPinCapability}
+            prefsError={prefsError}
+            autostartError={autostartError}
+            multiInstanceEnabled={prefs.allowMultipleInstances}
           />
-        ) : null}
 
-        <div className="settings-row settings-toggle-row">
-          <label htmlFor="check-updates">Check for updates on startup</label>
-          <input
-            id="check-updates"
-            type="checkbox"
-            checked={prefs.checkUpdatesOnStartup}
-            onChange={(event) => onCheckUpdatesOnStartup(event.target.checked)}
+          {updateInfo ? (
+            <UpdateBanner
+              updateInfo={updateInfo}
+              onDismissUpdate={onDismissUpdate}
+              onOpenRelease={onOpenRelease}
+            />
+          ) : null}
+
+          <div className="settings-row settings-toggle-row">
+            <label htmlFor="check-updates">Check for updates on startup</label>
+            <ChangedMark name="checkUpdatesOnStartup" />
+            <input
+              id="check-updates"
+              type="checkbox"
+              checked={prefs.checkUpdatesOnStartup}
+              onChange={(event) => onCheckUpdatesOnStartup(event.target.checked)}
+            />
+          </div>
+
+          <SettingsGeneralSection
+            prefs={prefs}
+            hotkeyError={hotkeyError}
+            onTheme={onTheme}
+            onEmojiSize={onEmojiSize}
+            onRecentMax={onRecentMax}
+            onSkinTone={onSkinTone}
+            onHotkey={onHotkey}
+            onShowTitleBar={onShowTitleBar}
+            onLaunchOnStartup={onLaunchOnStartup}
+            onStartMinimizedToTray={onStartMinimizedToTray}
+            onAllowMultipleInstances={onAllowMultipleInstances}
+            onSortBy={onSortBy}
+            onEmoticonStyle={onEmoticonStyle}
           />
-        </div>
 
-        <SettingsGeneralSection
-          prefs={prefs}
-          hotkeyError={hotkeyError}
-          onTheme={onTheme}
-          onEmojiSize={onEmojiSize}
-          onRecentMax={onRecentMax}
-          onSkinTone={onSkinTone}
-          onHotkey={onHotkey}
-          onShowTitleBar={onShowTitleBar}
-          onLaunchOnStartup={onLaunchOnStartup}
-          onStartMinimizedToTray={onStartMinimizedToTray}
-          onAllowMultipleInstances={onAllowMultipleInstances}
-          onSortBy={onSortBy}
-          onEmoticonStyle={onEmoticonStyle}
-        />
+          <h3 className="settings-section-title">Clipboard</h3>
+          <div className="settings-row settings-toggle-row">
+            <label htmlFor="auto-paste">Auto-paste on copy</label>
+            <ChangedMark name="autoPasteOnCopy" />
+            <input
+              id="auto-paste"
+              type="checkbox"
+              checked={prefs.autoPasteOnCopy}
+              onChange={(event) => {
+                const enabled = event.target.checked;
+                onAutoPasteOnCopy(enabled);
+                if (enabled) {
+                  void prepareInputHelperForPaste()
+                    .then(onInputStatus)
+                    .catch(() => undefined);
+                }
+              }}
+            />
+          </div>
+          <p className="settings-hint settings-hint-block">
+            When on, emobie hides after copy and pastes into the previous app
+            (Ctrl+V). Turn this off to only copy to the clipboard. Skipped while
+            pinned or if the system tray is unavailable.
+          </p>
 
-        <h3 className="settings-section-title">Clipboard</h3>
-        <div className="settings-row settings-toggle-row">
-          <label htmlFor="auto-paste">Auto-paste on copy</label>
-          <input
-            id="auto-paste"
-            type="checkbox"
-            checked={prefs.autoPasteOnCopy}
-            onChange={(event) => {
-              const enabled = event.target.checked;
-              onAutoPasteOnCopy(enabled);
-              if (enabled) {
-                void prepareInputHelperForPaste()
-                  .then(onInputStatus)
-                  .catch(() => undefined);
-              }
-            }}
+          <PasteAccessSettings
+            autoPasteOnCopy={prefs.autoPasteOnCopy}
+            restoreClipboard={prefs.expandRestoreClipboard}
+            pasteChordOverride={prefs.pasteChordOverride}
+            inputStatus={inputStatus}
+            onRestoreClipboard={onExpandRestoreClipboard}
+            onPasteChordOverride={onPasteChordOverride}
+            onInputStatus={onInputStatus}
+            onHelperReconcile={onHelperReconcile}
           />
-        </div>
-        <p className="settings-hint settings-hint-block">
-          When on, emobie hides after copy and pastes into the previous app
-          (Ctrl+V). Turn this off to only copy to the clipboard. Skipped while
-          pinned or if the system tray is unavailable.
-        </p>
 
-        <PasteAccessSettings
-          autoPasteOnCopy={prefs.autoPasteOnCopy}
-          restoreClipboard={prefs.expandRestoreClipboard}
-          pasteChordOverride={prefs.pasteChordOverride}
-          inputStatus={inputStatus}
-          onRestoreClipboard={onExpandRestoreClipboard}
-          onPasteChordOverride={onPasteChordOverride}
-          onInputStatus={onInputStatus}
-          onHelperReconcile={onHelperReconcile}
-        />
+          <TextExpansionSettings
+            prefs={prefs}
+            inputStatus={inputStatus}
+            updatePrefs={updatePrefs}
+            onInputStatus={onInputStatus}
+            onHelperReconcile={onHelperReconcile}
+          />
 
-        <TextExpansionSettings
-          prefs={prefs}
-          inputStatus={inputStatus}
-          updatePrefs={updatePrefs}
-          onInputStatus={onInputStatus}
-          onHelperReconcile={onHelperReconcile}
-        />
+          <MacrosSettings
+            macros={prefs.macros}
+            deleted={prefs.deletedMacros}
+            summonHotkey={prefs.hotkey}
+            onChange={updatePrefs}
+            favorites={prefs.favorites}
+            favoriteEmojiMacros={prefs.favoriteEmojiMacros}
+            onFavoriteEmojiMacros={onFavoriteEmojiMacros}
+            onSetMacros={onSetMacros}
+          />
 
-        <MacrosSettings
-          macros={prefs.macros}
-          deleted={prefs.deletedMacros}
-          summonHotkey={prefs.hotkey}
-          onChange={updatePrefs}
-          favorites={prefs.favorites}
-          favoriteEmojiMacros={prefs.favoriteEmojiMacros}
-          onFavoriteEmojiMacros={onFavoriteEmojiMacros}
-          onSetMacros={onSetMacros}
-        />
-
-        <div className="settings-actions">
-          <button type="button" className="btn danger" onClick={onClearRecents}>
-            Clear recents
-          </button>
-          <button type="button" className="btn danger" onClick={onClearUsageStats}>
-            Reset usage stats
-          </button>
-          <button type="button" className="btn" onClick={quitApp}>
-            Quit
-          </button>
-          <button type="button" className="btn primary" onClick={onClose}>
-            Done
-          </button>
+          <div className="settings-actions">
+            <button type="button" className="btn danger" onClick={onClearRecents}>
+              Clear recents
+            </button>
+            <button type="button" className="btn danger" onClick={onClearUsageStats}>
+              Reset usage stats
+            </button>
+            <button type="button" className="btn" onClick={quitApp}>
+              Quit
+            </button>
+            <button type="button" className="btn primary" onClick={onClose}>
+              Done
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </ChangesContext>
   );
 }

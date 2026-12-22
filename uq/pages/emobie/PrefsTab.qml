@@ -120,6 +120,7 @@ SettingsTab {
             }
         }
         SettingRow {
+            readonly property string changedKey: "expandExcludedApps"
             settingId: "excluded"
             label: "Add an app"
             iconName: "list-add"
