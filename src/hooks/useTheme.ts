@@ -3,8 +3,10 @@ import type { ThemeMode } from "../types/preferences";
 import { resolveTheme } from "../lib/uqTheme";
 import { VARIANT_ATTRIBUTE } from "../vendor/uq-tokens/uq-tokens.js";
 
-export function useTheme(theme: ThemeMode) {
+/** Null until the preferences are read: the window opens in the right theme (first_paint.rs). */
+export function useTheme(theme: ThemeMode | null) {
   useEffect(() => {
+    if (theme === null) return;
     const root = document.documentElement;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
