@@ -13,6 +13,8 @@ ColumnLayout {
     required property var host
     required property string rowKey
     property string settingId: ""
+    /// The name uQ knows the row by when it marks a changed setting.
+    readonly property string changedKey: line.rowKey
     /// The row's icon.
     property string iconName: ""
 
@@ -72,6 +74,7 @@ ColumnLayout {
     }
 
     SettingRow {
+        id: hotkeyRow
         visible: line.row.type === "hotkey"
         settingId: line.settingId
         label: line.meta.label
@@ -107,7 +110,8 @@ ColumnLayout {
             objectName: "reset-" + line.rowKey
             flat: true
             text: "Default"
-            visible: line.row.saved === true && line.row.value !== line.row.default
+            // uQ has its own button on a row it marks as changed
+            visible: line.row.saved === true && line.row.value !== line.row.default && hotkeyRow.marked !== true
             enabled: line.free
             onClicked: line.host.resetPref(line.rowKey)
         }

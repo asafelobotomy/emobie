@@ -169,3 +169,22 @@ function idOk(id) {
 function counted(n, one, many) {
     return n + " " + (n === 1 ? one : many);
 }
+
+// The settings the page can change that aren't at their default, {key: the default in words}:
+// uQ marks their rows and puts one back.
+function changedRows(view) {
+    const rows = [];
+    for (const key in view && view.rows ? view.rows : {}) {
+        const r = view.rows[key], meta = META[key];
+        if (key === "expandExcludedApps")
+            rows.push({ id: key, value: r.value, "default": r.default, words: "The default list" });
+        else if (meta && r.readonly !== true)
+            rows.push({ id: key, value: r.value, "default": r.default, words: defaultText(meta, r) });
+    }
+    return UqPage.changedSettings(rows);
+}
+
+function defaultText(meta, r) {
+    const named = (meta.choices || []).filter(c => c[0] === r.default)[0];
+    return named ? named[1] : r.type === "hotkey" ? hotkeyText(r.default) : UqPage.defaultWords(r.default);
+}

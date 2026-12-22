@@ -112,6 +112,13 @@ SettingsPage {
         }));
     }
 
+    // The settings that aren't at their default: Settings marks their rows and puts one back.
+    readonly property var changedSettings: Logic.changedRows(page.view)
+
+    function resetSetting(key) {
+        page.resetPref(key);
+    }
+
     // One setting, as `emobie config set` takes it.
     function setPref(key, value) {
         page.run(key, "config-set", [key, String(value)]);

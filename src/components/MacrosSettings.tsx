@@ -6,6 +6,7 @@ import {
   importMacrosYaml,
 } from "../lib/macroYaml";
 import { errorMessage } from "../lib/errorMessage";
+import { ChangedMark } from "./ChangedMark";
 
 type MacrosSettingsProps = {
   macros: Macro[];
@@ -69,6 +70,7 @@ export function MacrosSettings({
         <label htmlFor="favorite-emoji-macros">
           Add favorited emojis as macros
         </label>
+        <ChangedMark name="favoriteEmojiMacros" />
         <input
           id="favorite-emoji-macros"
           type="checkbox"

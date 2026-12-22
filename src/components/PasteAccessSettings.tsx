@@ -3,6 +3,7 @@ import type { InputHelperStatus } from "../lib/inputHelper";
 import type { PasteChordOverride } from "../types/preferences";
 import { runInputHelperAccessSetup } from "../lib/inputHelperClient";
 import { errorMessage } from "../lib/errorMessage";
+import { ChangedMark } from "./ChangedMark";
 
 type PasteAccessSettingsProps = {
   autoPasteOnCopy: boolean;
@@ -96,6 +97,7 @@ export function PasteAccessSettings({
         <label htmlFor="expand-restore-clipboard">
           Restore clipboard after paste
         </label>
+        <ChangedMark name="expandRestoreClipboard" />
         <input
           id="expand-restore-clipboard"
           type="checkbox"
@@ -110,6 +112,7 @@ export function PasteAccessSettings({
 
       <div className="settings-row">
         <label htmlFor="paste-chord">Paste key</label>
+        <ChangedMark name="pasteChordOverride" />
         <select
           id="paste-chord"
           value={pasteChordOverride}

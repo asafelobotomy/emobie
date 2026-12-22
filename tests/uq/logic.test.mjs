@@ -14,6 +14,7 @@ const pageDir = join(here, "../../uq/pages/emobie");
 const L = loadLogic(join(pageDir, "logic.js"));
 const manifest = parseToml(readFileSync(join(pageDir, "page.toml"), "utf8"));
 const fixture = (name) => JSON.parse(readFileSync(join(here, "fixtures", name), "utf8"));
+const plain = (v) => JSON.parse(JSON.stringify(v));
 const command = (id) => manifest.command.find((c) => c.id === id);
 const pageQml = readdirSync(pageDir).filter((f) => f.endsWith(".qml")).map((f) => [f, readFileSync(join(pageDir, f), "utf8")]);
 
@@ -162,4 +163,25 @@ test("the page shows no emoji: it is settings, macros and deleted macros", () =>
   const text = pageQml.map(([, s]) => s).join("\n") + readFileSync(join(pageDir, "logic.js"), "utf8");
   assert.ok(!/\p{Extended_Pictographic}/u.test(text), "no emoji characters in the page");
   assert.ok(!/emoji\.json|favorites|recents/.test(text.replace(/Emoji palette|emoji grid|recently used emoji|your favourite emoji|favourite emoji|The emoji are/gi, "")), "no emoji data is read");
+});
+
+test("changedRows: what isn't at its default, as the page words it", () => {
+  const view = L.readStatus({ code: 0, output: fixture("status-empty.json") });
+  assert.deepEqual(plain(L.changedRows(view)), {}, "a new emobie has nothing changed");
+  const set = (key, value) => (view.rows[key] = { ...view.rows[key], value });
+  set("theme", "dark");
+  set("recentMax", 96);
+  set("expandExcludedApps", ["foo"]);
+  set("autoPasteOnCopy", true);
+  const out = plain(L.changedRows(view));
+  assert.deepEqual(Object.keys(out).sort(), ["expandExcludedApps", "recentMax", "theme"], "what emobie alone can change isn't marked");
+  const resets = new RegExp(command("config-reset").args[0].pattern);
+  for (const key of Object.keys(view.rows)) {
+    const r = view.rows[key];
+    view.rows[key] = { ...r, value: typeof r.default === "boolean" ? !r.default : "something else" };
+  }
+  for (const key of Object.keys(L.changedRows(view))) assert.ok(resets.test(key), key + " can be put back");
+  assert.equal(out.expandExcludedApps, "The default list");
+  assert.equal(out.recentMax, String(view.rows.recentMax.default));
+  assert.deepEqual(plain(L.changedRows(L.blank("loading", ""))), {});
 });

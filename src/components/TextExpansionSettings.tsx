@@ -8,6 +8,7 @@ import {
 import { errorMessage } from "../lib/errorMessage";
 import { normalizeExcludedApps } from "../lib/normalizePreferences";
 import type { Preferences } from "../types/preferences";
+import { ChangedMark } from "./ChangedMark";
 
 type TextExpansionSettingsProps = {
   prefs: Preferences;
@@ -97,6 +98,7 @@ export function TextExpansionSettings({
 
       <div className="settings-row settings-toggle-row">
         <label htmlFor="expand-as-you-type">Expand as you type</label>
+        <ChangedMark name="expandAsYouType" />
         <input
           id="expand-as-you-type"
           type="checkbox"
@@ -133,6 +135,7 @@ export function TextExpansionSettings({
 
       <fieldset className="macro-trigger-mode" disabled={!on}>
         <legend>Expand when</legend>
+        <ChangedMark name="expandTriggerMode" />
         <label className="macro-trigger-option">
           <input
             type="radio"
@@ -166,6 +169,7 @@ export function TextExpansionSettings({
       {on && prefs.expandTriggerMode === "space" ? (
         <div className="settings-row settings-toggle-row">
           <label htmlFor="expand-keep-space">Keep Space after expansion</label>
+          <ChangedMark name="expandKeepTriggerSpace" />
           <input
             id="expand-keep-space"
             type="checkbox"
@@ -179,16 +183,19 @@ export function TextExpansionSettings({
 
       {on ? (
         <>
-          <label className="settings-label" htmlFor="expand-excluded-apps">
-            Never expand in these apps
-          </label>
-          <textarea
-            id="expand-excluded-apps"
-            rows={4}
-            value={excludedDraft}
-            onChange={(event) => setExcludedDraft(event.target.value)}
-            onBlur={saveExcluded}
-          />
+          <div className="settings-row">
+            <label className="settings-label" htmlFor="expand-excluded-apps">
+              Never expand in these apps
+            </label>
+            <ChangedMark name="expandExcludedApps" />
+            <textarea
+              id="expand-excluded-apps"
+              rows={4}
+              value={excludedDraft}
+              onChange={(event) => setExcludedDraft(event.target.value)}
+              onBlur={saveExcluded}
+            />
+          </div>
           <p className="settings-hint settings-hint-block">
             One app per line; part of the app id is enough (<code>keepassxc</code>).
             Works for X11 apps everywhere, and for all apps on GNOME with the

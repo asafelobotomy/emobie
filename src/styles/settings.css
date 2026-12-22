@@ -98,6 +98,60 @@
   color: var(--ink-muted);
 }
 
+/* A preference that isn't at its default (ChangedMark), marked as uQ Settings marks its own. */
+.settings-row,
+.macro-trigger-mode {
+  position: relative;
+}
+
+.settings-toggle-row:has(> .changed-mark) {
+  grid-template-columns: 1fr auto auto;
+}
+
+:is(.settings-row, .macro-trigger-mode):has(> .changed-mark)::before {
+  content: "";
+  position: absolute;
+  inset: -4px -8px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  pointer-events: none;
+}
+
+.changed-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.changed-mark:hover,
+.changed-mark:focus-visible {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+:is(.settings-row:not(.settings-toggle-row), .macro-trigger-mode) > .changed-mark {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+}
+
+/* uQ's one switch for every app: Highlight changed settings is off. */
+:root[data-uq-changed="off"] .changed-mark {
+  display: none;
+}
+
+:root[data-uq-changed="off"] :has(> .changed-mark)::before {
+  content: none;
+}
+
 .settings-hint,
 .settings-error {
   margin: 0;

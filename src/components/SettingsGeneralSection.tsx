@@ -13,6 +13,7 @@ import {
 import { SkinTonePicker } from "./SkinTonePicker";
 import { HotkeyCapture } from "./HotkeyCapture";
 import { useUqDesktop } from "../hooks/useUqDesktop";
+import { ChangedMark } from "./ChangedMark";
 
 type SettingsGeneralSectionProps = {
   prefs: Preferences;
@@ -50,6 +51,7 @@ export function SettingsGeneralSection({
     <>
       <div className="settings-row">
         <label htmlFor="theme">Theme</label>
+        <ChangedMark name="theme" />
         <select
           id="theme"
           value={prefs.theme}
@@ -63,6 +65,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row settings-toggle-row">
         <label htmlFor="show-title-bar">Show title bar</label>
+        <ChangedMark name="showTitleBar" />
         <input
           id="show-title-bar"
           type="checkbox"
@@ -73,6 +76,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row settings-toggle-row">
         <label htmlFor="launch-on-startup">Launch on startup</label>
+        <ChangedMark name="launchOnStartup" />
         <input
           id="launch-on-startup"
           type="checkbox"
@@ -83,6 +87,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row settings-toggle-row">
         <label htmlFor="start-minimized">Start minimized to system tray</label>
+        <ChangedMark name="startMinimizedToTray" />
         <input
           id="start-minimized"
           type="checkbox"
@@ -93,6 +98,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row settings-toggle-row">
         <label htmlFor="allow-multiple">Allow multiple instances</label>
+        <ChangedMark name="allowMultipleInstances" />
         <input
           id="allow-multiple"
           type="checkbox"
@@ -108,6 +114,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row">
         <label htmlFor="sort-by">Sort by</label>
+        <ChangedMark name="sortBy" />
         <select
           id="sort-by"
           value={prefs.sortBy}
@@ -123,6 +130,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row">
         <label htmlFor="emoji-size">Emoji size</label>
+        <ChangedMark name="emojiSize" />
         <select
           id="emoji-size"
           value={prefs.emojiSize}
@@ -138,11 +146,13 @@ export function SettingsGeneralSection({
         <span id="skin-tone-label" className="settings-label">
           Default skin tone
         </span>
+        <ChangedMark name="skinTone" />
         <SkinTonePicker skinTone={prefs.skinTone} onSkinTone={onSkinTone} />
       </div>
 
       <div className="settings-row">
         <label htmlFor="emoticon-style">Emoticon style</label>
+        <ChangedMark name="emoticonStyle" />
         <select
           id="emoticon-style"
           value={prefs.emoticonStyle}
@@ -164,6 +174,7 @@ export function SettingsGeneralSection({
 
       <div className="settings-row">
         <label htmlFor="recent-max">Recent history size</label>
+        <ChangedMark name="recentMax" />
         <input
           id="recent-max"
           type="number"
@@ -181,6 +192,7 @@ export function SettingsGeneralSection({
       <HotkeyCapture
         value={prefs.hotkey}
         error={hotkeyError}
+        mark={<ChangedMark name="hotkey" />}
         onChange={onHotkey}
       />
       {uqDesktop ? (

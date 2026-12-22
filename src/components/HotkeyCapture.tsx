@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { formatHotkey } from "../lib/formatHotkey";
 
 type HotkeyCaptureProps = {
@@ -8,6 +9,8 @@ type HotkeyCaptureProps = {
   label?: string;
   hint?: string;
   allowClear?: boolean;
+  /** Shown in the row beside its label (Preferences marks a changed hotkey there). */
+  mark?: ReactNode;
 };
 
 export { formatHotkey } from "../lib/formatHotkey";
@@ -19,6 +22,7 @@ export function HotkeyCapture({
   label = "Global hotkey",
   hint,
   allowClear = false,
+  mark,
 }: HotkeyCaptureProps) {
   // Unique per instance: this control is rendered in Settings and in the macro
   // editor, and duplicate ids break aria-labelledby.
@@ -80,6 +84,7 @@ export function HotkeyCapture({
       <label className="settings-label" id={labelId}>
         {label}
       </label>
+      {mark}
       <div className="hotkey-capture-row">
         <button
           type="button"

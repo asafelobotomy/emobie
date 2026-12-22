@@ -2,6 +2,7 @@
 // uQ's web/uq-tokens). Keep in step with the version in its header.
 export const VERSION: string;
 export const VARIANT_ATTRIBUTE: string;
+export const CHANGED_ATTRIBUTE: string;
 export const PROPERTIES: readonly string[];
 
 export type TokensRoot = {

@@ -1,12 +1,14 @@
-// uq-tokens 1.1.0
+// uq-tokens 1.2.0
 // Applies uQ's theme tokens (~/.local/state/uq/theme/tokens.json) to a web page as CSS custom
 // properties. No dependencies, no file system access: the app passes the file text in.
 // Every value is validated before it is set, so a broken or hostile file cannot inject CSS.
 // This module never throws, never uses innerHTML or eval, and touches the root element only
 // through style.setProperty/removeProperty and setAttribute/removeAttribute.
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 export const VARIANT_ATTRIBUTE = "data-uq-variant";
+// Set to "off" on the root while the user has Highlight changed settings off in uQ (1.2.0).
+export const CHANGED_ATTRIBUTE = "data-uq-changed";
 
 // tokens.json `colors` keys. Each becomes --uq-<kebab-case key>; any other key is ignored.
 const COLOR_KEYS = [
@@ -111,6 +113,7 @@ export function clearTokens(root = defaultRoot()) {
     try {
         for (const p of PROPERTIES) root.style.removeProperty(p);
         root.removeAttribute(VARIANT_ATTRIBUTE);
+        root.removeAttribute(CHANGED_ATTRIBUTE);
     } catch (e) { /* never throw */ }
 }
 
@@ -129,6 +132,8 @@ export function applyTokens(tokens, root = defaultRoot()) {
         }
         if (variant) root.setAttribute(VARIANT_ATTRIBUTE, variant);
         else root.removeAttribute(VARIANT_ATTRIBUTE);
+        if (tokens.highlight_changed === false) root.setAttribute(CHANGED_ATTRIBUTE, "off");
+        else root.removeAttribute(CHANGED_ATTRIBUTE);
     } catch (e) { /* never throw */ }
     return n;
 }
