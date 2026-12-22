@@ -165,6 +165,7 @@ declare -A SUMS=(
     [uq-nav/1.0.1/UqTapArea.qml]=306e40e859c4045e598807f4709dd33243df26111a0e0f4bee9025a7a5fea10f
     [uq-nav/1.0.1/check-uq-nav.sh]=b82c5bf6ef2cdd1fddff9aae5298bef366c50ddd959ca39c4f62ef6b86c2b33f
     [uq-speed/1.0.0/check-uq-speed.py]=1d09faf7c95341a3a59109d4db22aecf6030a00df0856275bc457486b6806365
+    [uq-speed/1.0.1/check-uq-speed.py]=9f86138618ac96af3bd5fba68d960ea1e8af7aaefd4dfb77bfb82c95994f50c9
     [uq-changed/1.0.0/UqChangedMark.qml]=db6ad1bc17050dddcd489ac047dea7e9cbe65fbbc89eec67c75f9b12817310ec
     [uq-pagetest/1.0.0/FakeContext.qml]=a5c82860c39a6155f1f8b0cbf08a9c5a1d77f6c092c0e540501cf75bc417bd4a
     [uq-pagetest/1.0.0/load-logic.mjs]=ba2a3fc160c7f939d9823e6e93af39bc49ee01ff2b273e237d8e0cd29f51d00f
