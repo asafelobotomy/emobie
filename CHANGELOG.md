@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.9] - 2026-12-22
+
 - **Changed settings stand out.** In Preferences and on emobie's page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.
 
 ## [0.11.8] - 2026-12-21
