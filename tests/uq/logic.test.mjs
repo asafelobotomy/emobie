@@ -175,6 +175,12 @@ test("changedRows: what isn't at its default, as the page words it", () => {
   set("autoPasteOnCopy", true);
   const out = plain(L.changedRows(view));
   assert.deepEqual(Object.keys(out).sort(), ["expandExcludedApps", "recentMax", "theme"], "what emobie alone can change isn't marked");
+  const resets = new RegExp(command("config-reset").args[0].pattern);
+  for (const key of Object.keys(view.rows)) {
+    const r = view.rows[key];
+    view.rows[key] = { ...r, value: typeof r.default === "boolean" ? !r.default : "something else" };
+  }
+  for (const key of Object.keys(L.changedRows(view))) assert.ok(resets.test(key), key + " can be put back");
   assert.equal(out.expandExcludedApps, "The default list");
   assert.equal(out.recentMax, String(view.rows.recentMax.default));
   assert.deepEqual(plain(L.changedRows(L.blank("loading", ""))), {});

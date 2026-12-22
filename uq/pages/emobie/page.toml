@@ -107,7 +107,7 @@ id = "config-reset"
 argv = ["/usr/bin/emobie", "config", "reset", "--json"]
 output = "json"
 timeout_ms = 15000
-args = [{ name = "key", pattern = '^(hotkey|expandExcludedApps)$' }]
+args = [{ name = "key", pattern = '^(theme|emojiSize|sortBy|skinTone|recentMax|hotkey|showTitleBar|launchOnStartup|startMinimizedToTray|allowMultipleInstances|checkUpdatesOnStartup|favoriteEmojiMacros|emoticonStyle|expandTriggerMode|expandKeepTriggerSpace|expandRestoreClipboard|pasteChordOverride|expandExcludedApps)$' }]
 
 [[command]]
 id = "excluded-add"
