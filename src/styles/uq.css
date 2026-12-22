@@ -17,3 +17,10 @@
   --font-brand: var(--uq-font-ui), "Ubuntu", "Segoe UI", "Noto Sans", sans-serif;
   --font-mono: var(--uq-font-mono), "Ubuntu Mono", ui-monospace, monospace;
 }
+
+/* The scroll bars (vendor/uq-tokens/uq-scrollbar.css) in emobie's own colours, whichever theme is on. */
+:root {
+  --uq-scrollbar-ink: var(--ink);
+  --uq-scrollbar-ground: var(--bg-elevated);
+  --uq-scrollbar-accent: var(--accent);
+}
