@@ -23,6 +23,7 @@ import type { UpdateCheckResult } from "../hooks/useUpdateCheck";
 import { ChangedMark, ChangesContext } from "./ChangedMark";
 import { DEFAULT_PREFERENCES } from "../types/preferences";
 import type { SettingName } from "../lib/changedPreferences";
+import { problem } from "../lib/problem";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -159,7 +160,7 @@ export function SettingsPanel({
 
   const quitApp = () => {
     void invoke("quit_app").catch((error) => {
-      console.error("Failed to quit", error);
+      problem("[EMOBIE-012] could not quit", error);
     });
   };
 

@@ -24,6 +24,7 @@ import { RecentStrip } from "./RecentStrip";
 import { FirstRunSetup } from "./FirstRunSetup";
 import { SettingsPanel } from "./SettingsPanel";
 import { WindowResizeHandles } from "./WindowResizeHandles";
+import { problem } from "../lib/problem";
 
 export type AppShellProps = {
   rootRef: (el: HTMLDivElement | null) => void;
@@ -255,7 +256,7 @@ export function AppShell(props: AppShellProps) {
           onDismissUpdate={(version) => setDismissedUpdateVersion(version)}
           onOpenRelease={(url) => {
             void openReleasePage(url).catch((error) => {
-              console.error("Failed to open release page", error);
+              problem("[EMOBIE-012] could not open the release page", error);
             });
           }}
           onSetMacros={setMacros}

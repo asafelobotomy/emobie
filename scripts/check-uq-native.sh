@@ -8,7 +8,8 @@
 # For each kit, every listed file's `<kit> X.Y.Z` header (in its first 5 lines) must be the
 # pinned version and its contents exactly that release's (the checksums below), so a local edit
 # or a half-done update shows up in CI. For uq-diag, `codes` and `sources` also check that the
-# problem codes the sources log and the app's list agree (uQ's docs/diagnostics.md).
+# problem codes the sources log and the app's list agree, and (from 1.1.0) that every warning and
+# error has one (uQ's docs/diagnostics.md).
 #
 # uq/native.toml (one value per line; lists on one line):
 #
@@ -17,7 +18,7 @@
 #   files = ["src/uq_theme.rs"]
 #
 #   [uq-diag]
-#   version = "1.0.1"
+#   version = "1.1.0"
 #   files = ["src/uq_diag.rs"]
 #   codes = "uq/diag/myapp.toml"
 #   sources = ["src", "qml"]
@@ -62,6 +63,24 @@ declare -A SUMS=(
     [uq-diag/1.0.1/uq_diag.rs]=a3480bcbd583420923e1cffced45c9be48190fc99b22d60828d2f50ba3123dbc
     [uq-diag/1.0.1/uqdiag.cpp]=b542647423d06e451e592188f255900a7b39f6ca65ee1f55e8e1279a1d83dd48
     [uq-diag/1.0.1/uqdiag.h]=94e92614fdb20e6a67203e7fca09685afb35475bc3272611cb0c26c4f279620b
+    [uq-diag/1.1.0/uq-diag.js]=41c7373e25a3ec2df7121d6f76ddcb0b6b3efa54d3db728b746bc8cfcf440fca
+    [uq-diag/1.1.0/uq_diag.py]=7f6b3c47e1a5db067054f571492283d94937f04f316c631e45d5ccac40736fd3
+    [uq-diag/1.1.0/uq_diag.rs]=53f0bcd42cfdd8c378c84a7ce7805a208ec4a9577a140ba0d672cfeeed5127f0
+    [uq-diag/1.1.0/uq_problem.rs]=187893a4c2e33e6f19f8476f28ded73dcbc517779eb83d6e37be5ecc58544049
+    [uq-diag/1.1.0/uqdiag.cpp]=c314cd95d27550be6e9b0d4e03a6e1828f3a08857edfe9fdee52a7a6235ac298
+    [uq-diag/1.1.0/uqdiag.h]=7c0f9d2621b6379c13cff93bdf7534f608df74379319a62391e797ccb34f59e0
+    [uq-diag/1.1.1/uq-diag.js]=f3d036b6c5340e17e0244162075592ddf1e3768c32b40f3de8d86b1195650da4
+    [uq-diag/1.1.1/uq_diag.py]=c60921081ab1df5115c822ce73413f2c2d64904fa201445a7a569552cee6d8ea
+    [uq-diag/1.1.1/uq_diag.rs]=e06db76808edb4ab06d96cb09d79306ed162d700a87d27b35881dd1e6bab0b7d
+    [uq-diag/1.1.1/uq_problem.rs]=0462687530f7f7d5f9c6c20475017dd74eaf8d96d95fd8d501cddf5154d14c35
+    [uq-diag/1.1.1/uqdiag.cpp]=7b9aaa1dec5ec40f6bd2c053355fcf82928ac462b58fb4beaeac522bd0247da4
+    [uq-diag/1.1.1/uqdiag.h]=dc7cdbbd755bad5785ad79daa5ae9ac44a00953497737679e4241ed772630559
+    [uq-diag/1.1.2/uq-diag.js]=b7d0a52179f0d287d902e0cbe0db1c4874c9d4a87328563175e3d4d3345bd8ea
+    [uq-diag/1.1.2/uq_diag.py]=63ebfb55065d63780b65972218ac9b6ec15204444b3b1b4b34b1610581cd66dc
+    [uq-diag/1.1.2/uq_diag.rs]=736619ca64d71cd6e81a64b578e570f18f8fe35d01df90279c0b7acbf2b70db2
+    [uq-diag/1.1.2/uq_problem.rs]=d459ddbc91680d5d61429cfc069726d985bf3faa00ca4e28f002699862500f60
+    [uq-diag/1.1.2/uqdiag.cpp]=1df5ed1815be51a32c1ee0071d8bc73900919e5600f5a4a1fcd0a1fe17e9aa8c
+    [uq-diag/1.1.2/uqdiag.h]=e74d574d42539f092908aba1f93aa0076ce578ce28b0ab3d4742342ed40c9180
     [uq-consts/1.0.0/UqThemeBase.qml]=dcc514baefdde31ebec6ea26538d6acc5678d2596369709283cfde16e794468e
     [uq-consts/1.0.0/uq-consts.js]=fadff2b545eb630a9a11fe3a11585a57eb4bc58857eea3bea48ed983003e7e2a
     [uq-consts/1.0.0/uq-consts.sh]=dc24e9982ae565c7f97ce4ffa5ce09fe3b4f1a19573417bfc4383283f3e6d7b1
@@ -301,7 +320,7 @@ check_codes() {
     [ -r "$list" ] || { fail "cannot read $list"; return; }
     prefix=$(grep -m1 -oE '^id *= *"[A-Z0-9]+-' "$list" | sed -E 's/.*"//; s/-$//')
     [ -n "$prefix" ] || { fail "no codes in $list"; return; }
-    used=$(grep -rhoE "\[$prefix-[0-9]{3}\]" --exclude='uq_diag.rs' --exclude='uqdiag.*' "$@" | tr -d '[]' | sort -u)
+    used=$(grep -rhIoE "\[$prefix-[0-9]{3}\]" --exclude='uq_diag.*' --exclude='uq_problem.rs' --exclude='uqdiag.*' --exclude='uq-diag.js' --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=target "$@" | tr -d '[]' | sort -u)
     read_list() {
         awk -v want="$1" '
             /^\[\[code\]\]/ { if (id != "") emit(); id = ""; retired = 0; next }
@@ -325,8 +344,50 @@ check_codes() {
     done
     [ $bad = 0 ] && echo "check-uq-native: $(printf '%s\n' "$live" | grep -c .) codes in $list, all logged"
 }
+# uq-diag 1.1.0: every warning and error the sources log carries a code: Rust's warn!/error! (and
+# uq_problem's warn/error), Qt's qWarning/qCritical, console.warn/error in QML, JS and TS, and
+# Python's logging. Tests, vendored kits and comments are left out. A line that only passes a
+# message on (a wrapper whose callers give the code) says so with a comment: `uq-diag: passed on`.
+check_uncoded() {
+    local found
+    found=$(find "$@" -type f \( -name '*.rs' -o -name '*.cpp' -o -name '*.h' -o -name '*.qml' -o -name '*.js' \
+        -o -name '*.mjs' -o -name '*.cjs' -o -name '*.ts' -o -name '*.tsx' -o -name '*.svelte' -o -name '*.py' \) \
+        ! -path '*/node_modules/*' ! -path '*/target/*' ! -path '*/dist/*' ! -path '*/build/*' ! -path '*/vendor/*' \
+        ! -path '*/tests/*' ! -path '*/test/*' ! -path '*/scripts/*' ! -path '*/examples/*' ! -path '*/benches/*' \
+        ! -name 'tests.rs' ! -name 'test_*' ! -name 'tst_*' ! -name '*.test.*' ! -name '*_test.*' ! -name '*.min.*' \
+        ! -name 'uq_diag.*' ! -name 'uq_problem.rs' ! -name 'uqdiag.*' ! -name 'uq-diag.js' -print0 |
+        sort -z | xargs -0 -r awk '
+        function call(l) {
+            if (kind == "rs") return l ~ /(^|[^a-z_])(warn|error)!\(/ || l ~ /uq_problem::(warn|error|problem)\(/
+            if (kind == "cpp" || kind == "h") return l ~ /(^|[^A-Za-z_])qC?(Warning|Critical)\(/
+            if (kind == "py") return l ~ /(^|[^A-Za-z_])_?(log|logger|LOG|LOGGER|logging)\.(warning|error|exception|critical)\(/
+            return l ~ /console\.(warn|error)\(/
+        }
+        function settle() { if (open != "") print open; open = ""; left = 0 }
+        FNR == 1 { settle(); kind = FILENAME; sub(/.*\./, "", kind); skip = 0; prev = "" }
+        kind == "rs" && /^#\[cfg\(test\)\]/ { settle(); skip = 1 }
+        skip { next }
+        /^[[:space:]]*(\/\/|#[^!\[]|\*)/ { prev = $0; next }
+        {
+            if (open == "" && call($0) && $0 !~ /uq-diag: passed on/ && prev !~ /uq-diag: passed on/) {
+                open = FILENAME ":" FNR; left = 6
+            }
+            if (open != "") {
+                if ($0 ~ /\[[A-Z][A-Z0-9]*-[0-9][0-9][0-9]\]/) { open = ""; left = 0 }
+                else if (--left <= 0 || $0 ~ /;[[:space:]]*$/) settle()
+            }
+            prev = $0
+        }
+        END { settle() }')
+    [ -z "$found" ] || fail "logged without a code (give it one from the list): ${found//$'\n'/ }"
+}
 if [ -n "${CODES[uq-diag]:-}" ]; then
     # shellcheck disable=SC2086
     check_codes "${CODES[uq-diag]}" ${SOURCES[uq-diag]:-.}
+    case ${VERSION[uq-diag]:-} in
+        1.0.*) ;;
+        # shellcheck disable=SC2086
+        *) check_uncoded ${SOURCES[uq-diag]:-.} ;;
+    esac
 fi
 exit $status

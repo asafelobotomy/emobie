@@ -5,6 +5,7 @@ import {
   writeText,
 } from "@tauri-apps/plugin-clipboard-manager";
 import { invoke } from "@tauri-apps/api/core";
+import { problem } from "../lib/problem";
 
 export type CopyTextOptions = {
   /**
@@ -63,7 +64,7 @@ async function tryAutoPaste(
   try {
     await writeText(text);
   } catch (error) {
-    console.error("Failed to write clipboard for paste", error);
+    problem("[EMOBIE-010] could not copy for pasting", error);
     return "Copy failed";
   }
 
@@ -79,7 +80,7 @@ async function tryAutoPaste(
   try {
     await invoke("input_helper_inject_paste");
   } catch (error) {
-    console.error("Auto-paste inject failed", error);
+    problem("[EMOBIE-010] could not paste", error);
     if (hideForPaste) {
       await showWindowAfterPaste();
     }
@@ -153,7 +154,7 @@ export function useCopyText(onCopied?: (text: string) => void) {
       try {
         await writeText(text);
       } catch (error) {
-        console.error("Failed to copy text", error);
+        problem("[EMOBIE-010] could not copy", error);
         setCopyError("Copy failed");
         setLastCopied(null);
         setFlashKey(null);

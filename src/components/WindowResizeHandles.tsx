@@ -1,5 +1,6 @@
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { problem } from "../lib/problem";
 
 type ResizeDirection =
   | "East"
@@ -37,7 +38,7 @@ export function WindowResizeHandles({ enabled }: WindowResizeHandlesProps) {
       void getCurrentWindow()
         .startResizeDragging(direction)
         .catch((error) => {
-          console.error("Failed to start window resize", error);
+          problem("[EMOBIE-012] could not resize the window", error);
         });
     };
 

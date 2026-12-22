@@ -34,6 +34,11 @@ description = "Allows quitting the application from the UI"
 commands.allow = ["quit_app"]
 
 [[permission]]
+identifier = "allow-log-problem"
+description = "Allows logging what failed in the window, with its code"
+commands.allow = ["log_problem"]
+
+[[permission]]
 identifier = "allow-load-preference-snapshots"
 description = "Allows reading preference snapshots from durable and alternate install paths"
 commands.allow = ["load_preference_snapshots"]

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { problem } from "../lib/problem";
 
 /**
  * When the user enables multiple instances, release the single-instance lock
@@ -11,7 +12,7 @@ export function useAllowMultipleInstances(allow: boolean, ready: boolean) {
     if (!ready || !allow) return;
 
     void invoke("release_single_instance_lock").catch((error) => {
-      console.error("Failed to release single-instance lock", error);
+      problem("[EMOBIE-012] could not allow a second window", error);
     });
   }, [allow, ready]);
 }

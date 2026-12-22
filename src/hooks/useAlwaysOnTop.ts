@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { problem } from "../lib/problem";
 
 export type PinCapability = {
   wayland: boolean;
@@ -21,7 +22,7 @@ async function applyPin(pinned: boolean): Promise<PinApplyResult | null> {
   try {
     return await invoke<PinApplyResult>("apply_window_pin", { pinned });
   } catch (error) {
-    console.error("Failed to apply pin via host", error);
+    problem("[EMOBIE-012] could not pin the window the usual way", error);
     try {
       await getCurrentWindow().setAlwaysOnTop(pinned);
       return {
@@ -30,7 +31,7 @@ async function applyPin(pinned: boolean): Promise<PinApplyResult | null> {
         detail: pinned ? "Pinned." : "Unpinned.",
       };
     } catch (fallbackError) {
-      console.error("Failed to set always-on-top", fallbackError);
+      problem("[EMOBIE-012] could not pin the window", fallbackError);
       return null;
     }
   }
