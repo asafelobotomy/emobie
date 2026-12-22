@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Problems in the window are logged with a code.** What fails in emobie's window (copying, pasting, shortcuts, pinning, saving settings) now reaches the log, so uQ's Settings › Problems lists it and says what to do. Before, only the window's own hidden console had it.
 - Every problem this app can report has a way out in uQ's Settings › Problems (uQ 0.3.110): a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
 
+## [0.11.8] - 2026-12-21
+
+### Fixed
+
+- **emobie opens in your theme's colours.** The window started grey, turned white, then light, and only then took a dark theme. It now has the theme's background from its first frame, and the page is drawn in the theme straight away.
+- **The input helper sleeps between device checks** instead of waking ten times a second to see whether the computer had been suspended.
+
 ## [0.11.7] - 2026-12-11
 
 - **Settings page looks like uQ's own.** Every setting row has an icon (SettingLine takes iconName). The page test stubs move to uq-pagetest 1.1.0, whose SettingRow takes iconName.

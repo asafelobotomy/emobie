@@ -2,6 +2,7 @@ use tauri::{AppHandle, Manager, State, WindowEvent};
 
 pub mod cli;
 mod autostart;
+mod first_paint;
 mod input_helper;
 mod pin;
 mod prefs;
@@ -84,6 +85,7 @@ pub fn run() {
         .setup(move |app| {
             #[cfg(desktop)]
             {
+                first_paint::create_window(app)?;
                 autostart::repair_stale_autostart();
                 uq_tokens::watch_tokens(app.handle());
                 prefs_watch::watch(app.handle());

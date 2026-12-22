@@ -124,7 +124,7 @@ function App() {
   pinnedRef.current = prefs.pinned;
 
   useUqTokens();
-  useTheme(prefs.theme);
+  useTheme(ready ? prefs.theme : null);
   const pinNotice = useAlwaysOnTop(prefs.pinned, ready);
   const { capability: pinCapability, refresh: refreshPinCapability } =
     usePinCapability(ready);

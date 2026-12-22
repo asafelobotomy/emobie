@@ -121,6 +121,16 @@ pub fn start_minimized_to_tray() -> bool {
     pref_bool("startMinimizedToTray")
 }
 
+/// The theme setting: "system" (the default), "light" or "dark".
+pub fn theme() -> String {
+    preferences_value()
+        .as_ref()
+        .and_then(|prefs| prefs.get("theme"))
+        .and_then(|theme| theme.as_str())
+        .unwrap_or("system")
+        .to_owned()
+}
+
 pub fn pinned() -> bool {
     pref_bool("pinned")
 }
