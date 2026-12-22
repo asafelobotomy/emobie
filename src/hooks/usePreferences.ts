@@ -15,6 +15,7 @@ import { listen } from "@tauri-apps/api/event";
 import { readPreferences, writePreferences } from "../lib/preferencesIo";
 import { samePreferences } from "../lib/samePreferences";
 import { trashMacro } from "../lib/deletedMacros";
+import { problem } from "../lib/problem";
 
 export function usePreferences() {
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
@@ -40,7 +41,7 @@ export function usePreferences() {
         }
       })
       .catch((error) => {
-        console.error("Could not read preferences", error);
+        problem("[EMOBIE-003] could not read the settings", error);
         if (!cancelled) {
           setPrefs(DEFAULT_PREFERENCES);
           setPrefsError(
@@ -82,7 +83,7 @@ export function usePreferences() {
       prefsRef.current = loaded;
       setPrefs(loaded);
     } catch (error) {
-      console.warn("Could not reload preferences", error);
+      problem("[EMOBIE-003] could not reload the settings", error);
     }
   }, []);
 

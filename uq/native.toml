@@ -1,10 +1,10 @@
 # uQ kits this repo vendors unchanged (uQ's native/README.md). CI: scripts/check-uq-native.sh
 
 [uq-diag]
-version = "1.0.1"
-files = ["src-tauri/src/uq_diag.rs", "crates/emobie-inputd/src/uq_diag.rs"]
+version = "1.1.2"
+files = ["src-tauri/src/uq_diag.rs", "src-tauri/src/uq_problem.rs", "crates/emobie-inputd/src/uq_diag.rs"]
 codes = "uq/diag/emobie.toml"
-sources = ["crates", "src-tauri/src"]
+sources = ["crates", "src-tauri/src", "src"]
 
 [uq-consts]
 version = "1.2.0"

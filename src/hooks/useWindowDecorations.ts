@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { problem } from "../lib/problem";
 
 /** Apply OS title-bar decorations from the showTitleBar preference. */
 export function useWindowDecorations(showTitleBar: boolean, enabled: boolean) {
@@ -7,7 +8,7 @@ export function useWindowDecorations(showTitleBar: boolean, enabled: boolean) {
     if (!enabled) return;
     const window = getCurrentWindow();
     void window.setDecorations(showTitleBar).catch((error) => {
-      console.error("Failed to update window decorations", error);
+      problem("[EMOBIE-012] could not change the window frame", error);
     });
   }, [showTitleBar, enabled]);
 }

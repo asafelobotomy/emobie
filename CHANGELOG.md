@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Problems in the window are logged with a code.** What fails in emobie's window (copying, pasting, shortcuts, pinning, saving settings) now reaches the log, so uQ's Settings › Problems lists it and says what to do. Before, only the window's own hidden console had it.
+- Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+
 ## [0.11.8] - 2026-12-21
 
 ### Fixed

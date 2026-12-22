@@ -175,11 +175,11 @@ fn retire_leftover_helper() -> Option<InputHelperStatus> {
         return None;
     }
     let retired = super::leftover::retire()?;
-    eprintln!(
-        "emobie: [EMOBIE-009] removed an old input helper the package's update could not replace ({} and {} other file(s))",
+    crate::uq_problem::warn("emobie", &format!(
+        "[EMOBIE-009] removed an old input helper the package's update could not replace ({} and {} other file(s))",
         retired.unit.display(),
         retired.removed.len().saturating_sub(1)
-    );
+    ));
     let _ = systemctl_user(&["daemon-reload"]);
     // The packaged helper is current: no version restart needed after this.
     VERSION_CHECKED.store(true, Ordering::Release);

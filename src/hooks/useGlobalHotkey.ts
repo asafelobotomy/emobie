@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
 import type { Macro } from "../types/preferences";
 import { macroOutput } from "../lib/macroHelpers";
+import { problem } from "../lib/problem";
 
 async function toggleVisibility(pinned: boolean) {
   const window = getCurrentWindow();
@@ -87,7 +88,7 @@ export function useGlobalHotkeys(options: {
           });
           next.push(options.summonHotkey);
         } catch (err) {
-          console.error("Failed to register summon hotkey", err);
+          problem("[EMOBIE-011] could not set the shortcut that opens emobie", err);
           firstError = "Could not register hotkey — try another shortcut.";
         }
       }
@@ -110,7 +111,7 @@ export function useGlobalHotkeys(options: {
           next.push(binding.hotkey);
           used.add(binding.hotkey);
         } catch (err) {
-          console.error("Failed to register macro hotkey", binding.hotkey, err);
+          problem(`[EMOBIE-011] could not set the macro shortcut ${binding.hotkey}`, err);
           if (!firstError) {
             firstError = `Could not register macro hotkey ${binding.hotkey}.`;
           }

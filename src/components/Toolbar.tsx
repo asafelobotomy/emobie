@@ -7,6 +7,7 @@ import {
   SearchIcon,
   SettingsIcon,
 } from "./Icons";
+import { problem } from "../lib/problem";
 
 type ToolbarProps = {
   query: string;
@@ -50,7 +51,7 @@ export function Toolbar({
     void getCurrentWindow()
       .startDragging()
       .catch((error) => {
-        console.error("Failed to start window drag", error);
+        problem("[EMOBIE-012] could not move the window", error);
       });
   };
 
@@ -58,7 +59,7 @@ export function Toolbar({
     void getCurrentWindow()
       .minimize()
       .catch((error) => {
-        console.error("Failed to minimize window", error);
+        problem("[EMOBIE-012] could not minimize the window", error);
       });
   };
 
@@ -66,7 +67,7 @@ export function Toolbar({
     void getCurrentWindow()
       .close()
       .catch((error) => {
-        console.error("Failed to close window", error);
+        problem("[EMOBIE-012] could not close the window", error);
       });
   };
 

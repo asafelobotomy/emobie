@@ -5,6 +5,7 @@ import {
 } from "../types/preferences";
 import { mergePreferencePartials, userDataFingerprint } from "./mergePreferences";
 import { normalizePreferences } from "./normalizePreferences";
+import { problem } from "./problem";
 
 const STORE_PATH = "emobie-preferences.json";
 
@@ -35,7 +36,7 @@ async function loadSnapshots(): Promise<{
     );
     return { ok: true, snapshots };
   } catch (error) {
-    console.warn("Could not load preference snapshots", error);
+    problem("[EMOBIE-003] could not read the settings backups", error);
     return { ok: false, snapshots: [] };
   }
 }
@@ -53,7 +54,7 @@ export async function readPreferences(fresh = false): Promise<Preferences> {
     primary = (await store.get<Partial<Preferences>>("preferences")) ?? {};
     primaryLoaded = true;
   } catch (error) {
-    console.warn("Could not read app preference store", error);
+    problem("[EMOBIE-003] could not read the settings", error);
   }
 
   const { ok: snapshotsOk, snapshots } = await loadSnapshots();
@@ -81,7 +82,7 @@ async function writeDurableOnly(prefs: Preferences): Promise<void> {
     // writeRev 0 = mirror refresh: Rust keeps the existing rev (never resets to 0).
     await invoke("save_durable_preferences", { preferences: prefs, writeRev: 0 });
   } catch (error) {
-    console.warn("Could not write durable preferences", error);
+    problem("[EMOBIE-003] could not refresh the settings backup", error);
   }
 }
 
@@ -96,7 +97,7 @@ export async function writePreferences(
     await store.save();
     storeOk = true;
   } catch (error) {
-    console.error("Failed to save preferences", error);
+    problem("[EMOBIE-003] could not save the settings", error);
   }
 
   try {
@@ -105,7 +106,7 @@ export async function writePreferences(
       writeRev,
     });
   } catch (error) {
-    console.error("Failed to save durable preferences", error);
+    problem("[EMOBIE-003] could not save the settings backup", error);
     // Active store write still counts as success when durable mirror fails
     // (e.g. Flatpak without xdg-data/emobie write access).
     return storeOk;

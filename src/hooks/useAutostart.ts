@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { problem } from "../lib/problem";
 
 /** Keep desktop autostart registration in sync with the preference. */
 export function useAutostart(launchOnStartup: boolean, enabled: boolean) {
@@ -21,7 +22,7 @@ export function useAutostart(launchOnStartup: boolean, enabled: boolean) {
         syncedRef.current = true;
         if (!cancelled) setError(null);
       } catch (err) {
-        console.error("Failed to update autostart", err);
+        problem("[EMOBIE-012] could not change starting at login", err);
         if (!cancelled) {
           setError("Could not update launch on startup.");
         }
