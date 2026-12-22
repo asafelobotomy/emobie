@@ -55,7 +55,7 @@ export function SettingsLifecycleHints({
       ) : null}
       {pinLimited ? (
         <p className="settings-hint">
-          Pin may be ignored on this Wayland compositor. {pinDetail}
+          {pinDetail}
         </p>
       ) : null}
       {pinGnomeSetupNeeded ? (

@@ -7,6 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 pub(super) mod gnome;
+mod hyprland;
 
 
 fn on_wayland() -> bool {
@@ -55,14 +56,16 @@ emobie will not override it. Use GNOME's own Super+right-click window menu inste
         };
     }
 
-    let reliable = !wayland || plasma;
+    let hyprland = wayland && !plasma && hyprland::running();
+    let reliable = !wayland || plasma || hyprland;
     let detail = if !wayland {
         "Pin uses always-on-top (X11).".into()
     } else if plasma {
         "Pin uses KWin keep-above on Plasma Wayland.".into()
+    } else if hyprland {
+        "Pin keeps emobie on top, on every workspace, while its window floats.".into()
     } else {
-        "Pin may not stay above other windows on this Wayland compositor \
-(works on X11 and Plasma). Use X11 session or Plasma for reliable pin."
+        "This desktop may not let emobie stay on top. Pinning works on uQ, Plasma and X11."
             .into()
     };
     PinCapability {
@@ -172,6 +175,10 @@ pub fn apply_compositor_pin(window: &WebviewWindow, pinned: bool) -> PinApplyRes
         };
     }
 
+    if !desktop_is_plasma() && hyprland::running() {
+        return hyprland::apply(pinned);
+    }
+
     match plasma_keep_above(pinned) {
         Ok(()) => PinApplyResult {
             applied: true,
@@ -196,13 +203,13 @@ pub fn apply_compositor_pin(window: &WebviewWindow, pinned: bool) -> PinApplyRes
                         detail: "Pinned via KWin keep-above.".into(),
                     };
                 }
+                eprintln!("[EMOBIE-012] KWin did not pin the window: {err}");
                 PinApplyResult {
                     applied: false,
                     limited: true,
-                    detail: format!(
-                        "Pin may not stay above on this Wayland compositor ({err}). \
-Works on X11 and Plasma."
-                    ),
+                    detail: "This desktop doesn't let emobie stay on top. Pinning works on uQ, \
+Plasma and X11."
+                        .into(),
                 }
             } else {
                 PinApplyResult {

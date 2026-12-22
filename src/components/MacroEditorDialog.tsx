@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useModalFocus } from "../hooks/useModalFocus";
 import { HotkeyCapture } from "./HotkeyCapture";
 import type { Macro } from "../types/preferences";
 import { FONT_STYLES, applyFontStyle, type FontStyleId } from "../lib/fontStyles";
@@ -61,6 +62,7 @@ export function MacroEditorDialog({
   onClose,
 }: MacroEditorDialogProps) {
   const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const firstFieldRef = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
   const [formError, setFormError] = useState<string | null>(null);
@@ -105,9 +107,7 @@ export function MacroEditorDialog({
     setPendingSelection(selection);
   };
 
-  useEffect(() => {
-    firstFieldRef.current?.focus();
-  }, []);
+  useModalFocus(panelRef, true, firstFieldRef);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -167,6 +167,7 @@ export function MacroEditorDialog({
   return (
     <div className="macro-dialog-backdrop" onClick={onClose}>
       <div
+        ref={panelRef}
         className="macro-dialog"
         role="dialog"
         aria-modal="true"

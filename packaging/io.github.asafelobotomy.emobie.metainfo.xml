@@ -58,6 +58,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.11" date="2026-12-22">
+      <description><p>Pin works on uQ, and Tab stays inside the welcome, macro and settings dialogs.</p></description>
+    </release>
     <release version="0.11.10" date="2026-12-22">
       <description><p>Scroll bars are thin and stay in sight while there is more to scroll to, and follow uQ's settings for them.</p></description>
     </release>

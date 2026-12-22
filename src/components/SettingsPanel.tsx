@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import { useModalFocus } from "../hooks/useModalFocus";
 import { invoke } from "@tauri-apps/api/core";
 import { MacrosSettings } from "./MacrosSettings";
 import { PasteAccessSettings } from "./PasteAccessSettings";
@@ -24,9 +25,6 @@ import { ChangedMark, ChangesContext } from "./ChangedMark";
 import { DEFAULT_PREFERENCES } from "../types/preferences";
 import type { SettingName } from "../lib/changedPreferences";
 import { problem } from "../lib/problem";
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 type SettingsPanelProps = {
   prefs: Preferences;
@@ -65,12 +63,6 @@ type SettingsPanelProps = {
   onClearRecents: () => void;
   onClearUsageStats: () => void;
 };
-
-function getFocusable(panel: HTMLElement): HTMLElement[] {
-  return Array.from(
-    panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-  ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
-}
 
 export function SettingsPanel({
   prefs,
@@ -112,14 +104,7 @@ export function SettingsPanel({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const focusable = panelRef.current ? getFocusable(panelRef.current) : [];
-    focusable[0]?.focus();
-    return () => {
-      previouslyFocused?.focus?.();
-    };
-  }, []);
+  useModalFocus(panelRef);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -131,26 +116,6 @@ export function SettingsPanel({
         event.preventDefault();
         event.stopPropagation();
         onClose();
-        return;
-      }
-
-      if (event.key !== "Tab" || !panelRef.current) return;
-
-      const focusable = getFocusable(panelRef.current);
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement as HTMLElement | null;
-
-      if (event.shiftKey) {
-        if (active === first || !panelRef.current.contains(active)) {
-          event.preventDefault();
-          last.focus();
-        }
-      } else if (active === last || !panelRef.current.contains(active)) {
-        event.preventDefault();
-        first.focus();
       }
     };
 
