@@ -26,7 +26,7 @@ jobs:
   bin:
     permissions:
       contents: write
-    uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@7c796af2959c8fefedb81780076696707bb7097c # v0.3.86
+    uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@27f9be09a4014188ccfbe14fad99861193bbfd50 # v0.3.106
     with:
       package: emobie
       tag: ${{ inputs.tag }}
