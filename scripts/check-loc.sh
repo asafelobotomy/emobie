@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# uq-loc 1.0.0: fails when a source file has more than 400 lines of code.
+# uq-loc 1.0.1: fails when a source file has more than 400 lines of code.
 #
 #   scripts/check-loc.sh            check every tracked source file (CI)
 #   scripts/check-loc.sh FILE...    check only these files
@@ -18,7 +18,8 @@
 #
 # Part of uQ's kits (uQ's native/README.md): copy it unchanged to scripts/check-loc.sh and list it
 # in uq/native.toml under [uq-loc] so check-uq-native.sh keeps it current. Exit 0 when every file
-# is within the limit, 1 when one is not, 2 on bad usage.
+# is within the limit, 1 when one is not, 2 on bad usage
+# or when git lists no files.
 set -u
 max=${LOC_MAX:-400}
 top=0
@@ -113,7 +114,10 @@ count() {
 if [ $# -gt 0 ]; then
     files=("$@")
 else
-    mapfile -t files < <(git ls-files)
+    # A CI container's checkout belongs to another user; git would refuse to list it.
+    tracked=$(git -c safe.directory='*' ls-files) && [ -n "$tracked" ] \
+        || { echo "check-loc: git lists no files here, so nothing was checked" >&2; exit 2; }
+    mapfile -t files <<< "$tracked"
 fi
 
 status=0

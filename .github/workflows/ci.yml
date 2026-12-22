@@ -46,7 +46,9 @@ jobs:
             libxdo-dev \
             libxkbcommon-dev \
             build-essential \
-            file
+            file \
+            xvfb \
+            dbus
 
       - name: Install npm dependencies
         run: npm ci
@@ -97,6 +99,13 @@ jobs:
       # Includes a private dbus-daemon test (bus activation, Search, Activate).
       - name: uQ launcher provider tests
         run: cargo test --manifest-path crates/emobie-provider/Cargo.toml
+
+      # uQ's uq-speed kit: the real window opens fast, rests while idle, and hides when closed.
+      # WebKit goes on compiling the page's scripts for a while after it shows.
+      - name: Opens fast, rests, hides
+        run: |
+          npx tauri build --debug --no-bundle
+          python3 scripts/check-uq-speed.py --settle 20 --hides -- src-tauri/target/debug/emobie
 
   uq:
     # The uQ Settings page (uq/): its Node and QML tests against uQ's page test kit (tests/uq,
