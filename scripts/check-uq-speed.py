@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uq-speed 1.0.0: does this app open quickly, rest while nothing happens, and quit?
+"""uq-speed 1.0.1: does this app open quickly, rest while nothing happens, and quit?
 
     check-uq-speed.py [options] -- ./build/app [arguments]
 
@@ -19,6 +19,8 @@ timer at 250 a second, not a few milliseconds.
 import argparse
 import ctypes
 import os
+import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -127,17 +129,45 @@ def until(done, ms):
     return None
 
 
-def leftovers(home):
-    """End what the app left running (an engine, a daemon): all that got our home folder."""
-    mark = f"UQ_SPEED_HOME={home}".encode()
+def started_here(home):
+    """What still runs of all that got our home folder: an engine, a daemon, a portal."""
+    mark, found = f"UQ_SPEED_HOME={home}".encode(), []
     for p in filter(str.isdigit, os.listdir("/proc")):
         try:
             with open(f"/proc/{p}/environ", "rb") as f:
-                ours = mark in f.read().split(b"\0")
-            if ours and int(p) != os.getpid():
-                os.kill(int(p), signal.SIGTERM)
+                if mark in f.read().split(b"\0") and int(p) != os.getpid():
+                    found.append(int(p))
         except OSError:
             pass
+    return found
+
+
+def mounts(home):
+    """What is mounted under our home folder, the innermost first."""
+    with open("/proc/self/mounts") as f:
+        paths = [re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), l.split()[1]) for l in f]
+    return [p for p in reversed(paths) if p.startswith(home + "/")]
+
+
+def clean_up(home):
+    """End what the app left running, undo what that mounted (the document portal has a FUSE
+    folder at run/doc) and remove our home folder. None of it changes how the check ended."""
+    for s in (signal.SIGTERM, signal.SIGKILL):
+        for p in started_here(home):
+            try:
+                os.kill(p, s)
+            except OSError:
+                pass
+        if until(lambda: not started_here(home), 3000) is not None:
+            break
+    for m in mounts(home):
+        for tool in filter(shutil.which, ("fusermount3", "fusermount")):
+            if subprocess.call([tool, "-u", "-z", m], stderr=subprocess.DEVNULL) == 0:
+                break
+    if left := mounts(home):  # deleting would reach through it, into what is mounted
+        print(f"check-uq-speed: note: {left[0]} is still mounted, so {home} stays")
+    else:  # not TemporaryDirectory: its ignore_cleanup_errors still raises when a chmod fails
+        shutil.rmtree(home, ignore_errors=True)
 
 
 class App:
@@ -231,8 +261,8 @@ def check(o, env, log):
 
 def main():
     if "UQ_SPEED_HOME" not in os.environ:  # start again on a session bus of its own
-        with tempfile.TemporaryDirectory(prefix="uq-speed-",
-                                         ignore_cleanup_errors=True) as home:
+        home = os.path.realpath(tempfile.mkdtemp(prefix="uq-speed-"))
+        try:
             run = os.path.join(home, "run")
             os.mkdir(run, 0o700)
             env = dict(os.environ, UQ_SPEED_HOME=home, HOME=home, XDG_RUNTIME_DIR=run)
@@ -242,8 +272,9 @@ def main():
             code = subprocess.call(
                 ["dbus-run-session", "--", sys.executable, os.path.abspath(__file__),
                  *sys.argv[1:]], env=env)
-            leftovers(home)
-            sys.exit(code)
+        finally:
+            clean_up(home)
+        sys.exit(code)
     o = options()
     env = dict(os.environ)
     env.setdefault("QT_QPA_PLATFORM", "xcb")
