@@ -15,7 +15,7 @@ version = "1.2.0"
 files = ["src/vendor/uq-tokens/uq-tokens.js"]
 
 [uq-loc]
-version = "1.0.0"
+version = "1.0.1"
 files = ["scripts/check-loc.sh"]
 
 [uq-fs]
@@ -33,3 +33,7 @@ files = ["uq/pages/emobie/uq-page.js"]
 [uq-aur]
 version = "1.0.0"
 files = ["scripts/aur-files.sh"]
+
+[uq-speed]
+version = "1.0.0"
+files = ["scripts/check-uq-speed.py"]

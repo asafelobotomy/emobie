@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Changed settings stand out.** In Preferences and on emobie's page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.
 
+## [0.11.8] - 2026-12-21
+
+### Fixed
+
+- **emobie opens in your theme's colours.** The window started grey, turned white, then light, and only then took a dark theme. It now has the theme's background from its first frame, and the page is drawn in the theme straight away.
+- **The input helper sleeps between device checks** instead of waking ten times a second to see whether the computer had been suspended.
+
 ## [0.11.7] - 2026-12-11
 
 - **Settings page looks like uQ's own.** Every setting row has an icon (SettingLine takes iconName). The page test stubs move to uq-pagetest 1.1.0, whose SettingRow takes iconName.
