@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useModalFocus } from "../hooks/useModalFocus";
 import type { InputHelperStatus } from "../lib/inputHelper";
 import { prepareInputHelperForPaste } from "../lib/inputHelperClient";
 import { errorMessage } from "../lib/errorMessage";
@@ -20,6 +21,8 @@ export function FirstRunSetup({
   onDone,
 }: FirstRunSetupProps) {
   const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalFocus(panelRef, open);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -49,7 +52,7 @@ export function FirstRunSetup({
       } else if (next.daemon && next.canInject && next.accessConfigured === false) {
         setMessage(
           next.detail ||
-            "Helper can inject temporarily, but permanent access (group/udev) still needs Grant.",
+            "Auto-paste works until you log out. Grant access in Settings to keep it.",
         );
       } else {
         setMessage(next.detail || "Could not finish setup.");
@@ -68,6 +71,7 @@ export function FirstRunSetup({
   return (
     <div className="macro-dialog-backdrop first-run-backdrop">
       <div
+        ref={panelRef}
         className="macro-dialog first-run-dialog"
         role="dialog"
         aria-modal="true"
@@ -95,8 +99,8 @@ export function FirstRunSetup({
           </button>
 
           <p className="first-run-copy">
-            Starts the input helper and may ask once for admin approval.
-            Session ACLs usually mean no logout.
+            Starts the input helper and may ask once for your password. You
+            usually don't need to log out.
           </p>
 
           {message ? (

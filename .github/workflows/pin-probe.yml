@@ -1,0 +1,15 @@
+name: pin-probe
+on: { push: { branches: ["claude/project-thread-8ntnzm"] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          sudo modprobe vkms 2>/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vkms; }
+          for c in /sys/class/drm/card*; do case "${c##*/}" in *-*) continue ;; esac
+            [ "$(basename "$(readlink -f "$c/device")")" = vkms ] && card=/dev/dri/${c##*/}; done
+          docker run --rm --init --device "$card" -e SMOKE_CARD="$card" -e SMOKE_UID="$(id -u)" -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash /src/scripts/pin-probe.sh

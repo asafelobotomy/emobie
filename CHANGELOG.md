@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.11] - 2026-12-22
+
+- **Pin works on uQ.** The pin button asks uQ's window manager to keep emobie on top, on every workspace. That needs a floating window, and emobie says so when its window is tiled. Before, it showed a raw error and did nothing.
+- **Tab stays inside the open dialog.** Welcome and the macro editor put the keyboard in the dialog when they open and give it back when they close, as Preferences did.
+- The welcome text is in plain words.
+
 ## [0.11.10] - 2026-12-22
 
 - **Scroll bars are thin and stay where you can see them.** Every list shows a thin scroll bar while there is more than fits, in uQ's colours and with room of its own, so it never covers a row. Settings › Look and layouts › Windows in uQ sets how wide it is and whether it hides until you scroll (uQ 0.3.112 or newer).
