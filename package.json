@@ -1,7 +1,7 @@
 {
   "name": "emobie",
   "private": true,
-  "version": "0.11.11",
+  "version": "0.11.12",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -36,10 +36,10 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "~7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }

@@ -112,7 +112,7 @@ jobs:
     # pinned in uq/native.toml), and uqctl's own check of the uq/ folder. The job is uQ's, called
     # here; `uq-tag` is the uQ release whose uqctl does the check.
     name: uQ Settings page
-    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@7c796af2959c8fefedb81780076696707bb7097c # v0.3.86
+    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@27f9be09a4014188ccfbe14fad99861193bbfd50 # v0.3.106
     with:
       uq-tag: v0.3.85
 
