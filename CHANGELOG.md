@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.12] - 2026-12-23
+
+- Updated the libraries emobie is built with: the tray icon (ksni 0.3.9), logging (tracing 0.1.45, tracing-subscriber 0.3.24) and the build tools (Vite 8.4.4, Tauri CLI 2.13.1). Nothing changes in how emobie works.
+
 ## [0.11.11] - 2026-12-22
 
 - **Pin works on uQ.** The pin button asks uQ's window manager to keep emobie on top, on every workspace. That needs a floating window, and emobie says so when its window is tiled. Before, it showed a raw error and did nothing.
