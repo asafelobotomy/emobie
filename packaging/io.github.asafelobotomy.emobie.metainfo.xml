@@ -58,6 +58,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.13" date="2026-12-26">
+      <description><p>The files that build and check emobie are updated. Nothing changes in how it looks or works.</p></description>
+    </release>
     <release version="0.11.12" date="2026-12-23">
       <description><p>Updated the libraries emobie is built with. Nothing changes in how it works.</p></description>
     </release>

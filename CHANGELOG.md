@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.13] - 2026-12-26
+
+- The files that build and check emobie are updated. Nothing changes in how it looks or works.
+
 ## [0.11.12] - 2026-12-23
 
 - Updated the libraries emobie is built with: the tray icon (ksni 0.3.9), logging (tracing 0.1.45, tracing-subscriber 0.3.24) and the build tools (Vite 8.4.4, Tauri CLI 2.13.1). Nothing changes in how emobie works.
