@@ -1,0 +1,112 @@
+# Checks for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/ci.yml: each job there is a step here, run one
+# after another. Steps marked root install packages, so the server needs BUILD_ROOT=yes.
+timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
+cache: true
+git: true
+steps:
+  # Typecheck and build
+  - name: build
+    image: node:22-trixie
+    root: true
+    env:
+      RUSTUP_HOME: /cache/rustup
+      CARGO_HOME: /cache/cargo
+      npm_config_cache: /cache/npm
+    commands:
+      - |
+        # Rust, installed once into the cache
+        export PATH="/cache/cargo/bin:$PATH"
+        [ -x /cache/cargo/bin/rustup ] || curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain stable
+      - rustup update stable --no-self-update
+      - rustup component add clippy
+      - |
+        # Install Linux dependencies
+        apt-get update
+        apt-get install -y \
+          libwebkit2gtk-4.1-dev \
+          libayatana-appindicator3-dev \
+          librsvg2-dev \
+          patchelf \
+          libssl-dev \
+          libxdo-dev \
+          libxkbcommon-dev \
+          build-essential \
+          file \
+          xvfb \
+          dbus
+      - npm ci
+      - bash scripts/check-loc.sh
+      - bash scripts/check-inputd-packaging.sh
+      - bash scripts/check-tauri-acl.sh
+      - npm audit --omit=dev --audit-level=high
+      - npm test
+      - npm run emoji:check
+      - npm run build
+      - cargo check --manifest-path src-tauri/Cargo.toml
+      - bash scripts/check-uq-native.sh
+      - cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+      - cargo clippy --manifest-path crates/emobie-inputd/Cargo.toml --all-targets -- -D warnings
+      - cargo clippy --manifest-path crates/emobie-provider/Cargo.toml --all-targets -- -D warnings
+      - cargo test --manifest-path src-tauri/Cargo.toml
+      - cargo test --manifest-path crates/emobie-inputd/Cargo.toml
+      - cargo test --manifest-path crates/emobie-provider/Cargo.toml
+      - |
+        # Opens fast, rests, hides
+        npx tauri build --debug --no-bundle
+        python3 scripts/check-uq-speed.py --settle 20 --hides -- src-tauri/target/debug/emobie
+  # uQ Settings page (uQ's shared app-page-check workflow, written out)
+  - name: uq-page
+    image: archlinux:latest
+    root: true
+    env:
+      UQ_TAG: v0.3.85
+      CARGO_HOME: /cache/cargo
+    commands:
+      - pacman -Syu --noconfirm --needed base-devel git rust nodejs libxkbcommon qt6-declarative
+      - node --test 'tests/uq/*.test.mjs'
+      - |
+        QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import tests/uq/stub -input tests/uq
+      - |
+        # uqctl of that uQ release, built once and kept in the cache
+        [ -x "/cache/uq-$UQ_TAG/bin/uqctl" ] || cargo install --locked --git https://github.com/asafelobotomy/uq --tag "$UQ_TAG" uqctl --root "/cache/uq-$UQ_TAG"
+      - |
+        out=$("/cache/uq-$UQ_TAG/bin/uqctl" integrations check --no-programs uq/)
+        echo "$out"
+        case "$out" in ok:*) ;; *) echo "uqctl did not say ok"; exit 1 ;; esac
+  # Dependency advisories
+  - name: deny-cargo.toml
+    image: rust:1
+    env:
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # cargo-deny
+        cargo install --locked cargo-deny --root /cache/tools
+        /cache/tools/bin/cargo-deny check advisories
+  # Dependency advisories
+  - name: deny-cargo.toml-2
+    image: rust:1
+    env:
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # cargo-deny
+        cargo install --locked cargo-deny --root /cache/tools
+        /cache/tools/bin/cargo-deny check advisories
+  # Dependency advisories
+  - name: deny-cargo.toml-3
+    image: rust:1
+    env:
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # cargo-deny
+        cargo install --locked cargo-deny --root /cache/tools
+        /cache/tools/bin/cargo-deny check advisories
