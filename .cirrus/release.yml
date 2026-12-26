@@ -1,0 +1,116 @@
+# The release, for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/release.yml. A tag v* builds it; when it passes, the server
+# publishes what it kept as a GitHub release of the tag, with its own token, so no step here
+# holds one. It needs Copies to GitHub turned on for this repository, and BUILD_ROOT=yes.
+# Copies must be "once all builds pass" or "whatever the builds say", so the tag reaches GitHub in time.
+# aur/ and aur-bin/ are kept for you to push to the AUR by hand; they are not release files.
+#
+# To check before relying on it:
+#  - release: the release's notes came from release-notes.md; keep that file and name it under release: notes:
+tags:
+  - v*
+timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
+cache: true
+sources:
+  - repo: uq
+    path: deps/uq
+artifacts:
+  - dist
+  - aur
+  - aur-bin
+release:
+  title: "emobie {version}"
+  files:
+    - dist
+steps:
+  # Resolve version
+  - name: prepare
+    image: rust:1
+    env:
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - |
+        # A step below takes the checksum of GitHub's own archive of the tag, so wait for the tag there
+        n=0; until curl -fsL -o /dev/null "https://github.com/asafelobotomy/emobie/archive/refs/tags/$CIRRUS_REF.tar.gz"; do n=$((n+1)); [ "$n" -lt 80 ] || { echo "the tag $CIRRUS_REF did not reach GitHub in 20 minutes: is Copies to GitHub on for this repository?"; exit 1; }; sleep 15; done
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # Resolve version and tag
+        (
+        export EVENT_NAME=push
+        export INPUT_TAG="$CIRRUS_REF"
+        bash -eo pipefail <<'CIRRUS_SH'
+        set -euo pipefail
+        if [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$INPUT_TAG" ]]; then
+          TAG="$INPUT_TAG"
+        elif [[ "tag" == "tag" ]]; then
+          TAG="$CIRRUS_REF"
+        else
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${PKG_VERSION}"
+        fi
+
+        if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+          echo "Invalid tag format: $TAG" >&2
+          exit 1
+        fi
+
+        VERSION="${TAG#v}"
+        PKG_VERSION="$(node -p "require('./package.json').version")"
+        CARGO_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n1)"
+        TAURI_VERSION="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+
+        if [[ "$VERSION" != "$PKG_VERSION" || "$VERSION" != "$CARGO_VERSION" || "$VERSION" != "$TAURI_VERSION" ]]; then
+          echo "Version mismatch. tag=$VERSION package=$PKG_VERSION cargo=$CARGO_VERSION tauri=$TAURI_VERSION" >&2
+          exit 1
+        fi
+
+        echo "tag=$TAG" >> /workspace/.cirrus-out
+        echo "version=$VERSION" >> /workspace/.cirrus-out
+        echo "Building release $TAG"
+        CIRRUS_SH
+        )
+  # Publish GitHub Release
+  - name: release
+    image: ubuntu:22.04
+    root: true
+    commands:
+      - |
+        apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates
+      - |
+        # Build release notes from CHANGELOG
+        bash -eo pipefail <<'CIRRUS_SH'
+        set -euo pipefail
+        VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        chmod +x scripts/extract-changelog.sh
+        NOTES_FILE="release-notes.md"
+        {
+          echo "## emobie ${VERSION}"
+          echo
+          ./scripts/extract-changelog.sh "${VERSION}"
+          echo
+          echo "### Install"
+          echo
+          echo "From the AUR: \`yay -S emobie\`. On uQ, Bindle installs and updates it."
+        } > "$NOTES_FILE"
+        cat "$NOTES_FILE"
+        CIRRUS_SH
+      - mkdir -p dist
+  - name: aur
+    image: archlinux:base-devel
+    root: true
+    commands:
+      - |
+        # Write the AUR files
+        (
+        export TAG="$(grep -m1 ^tag= /workspace/.cirrus-out | cut -d= -f2-)"
+        GITHUB_REPOSITORY=asafelobotomy/emobie scripts/aur-files.sh "$TAG"
+        )
+  # emobie-bin, the prebuilt AUR package (uQ's shared aur-bin workflow, as a script)
+  - name: bin
+    image: archlinux:base-devel
+    root: true
+    env:
+      GITHUB_REPOSITORY: asafelobotomy/emobie
+    commands:
+      - bash deps/uq/packaging/aur-bin/cirrus-bin.sh emobie "$CIRRUS_REF"
