@@ -25,15 +25,11 @@ release:
 steps:
   # Resolve version
   - name: prepare
-    image: rust:1
-    env:
-      CARGO_HOME: /cache/cargo
-      RUSTUP_HOME: /usr/local/rustup
+    image: node:22
     commands:
       - |
         # A step below takes the checksum of GitHub's own archive of the tag, so wait for the tag there
         n=0; until curl -fsL -o /dev/null "https://github.com/asafelobotomy/emobie/archive/refs/tags/$CIRRUS_REF.tar.gz"; do n=$((n+1)); [ "$n" -lt 80 ] || { echo "the tag $CIRRUS_REF did not reach GitHub in 20 minutes: is Copies to GitHub on for this repository?"; exit 1; }; sleep 15; done
-      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
       - |
         # Resolve version and tag
         (
