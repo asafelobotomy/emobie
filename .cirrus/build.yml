@@ -75,8 +75,8 @@ steps:
         out=$("/cache/uq-$UQ_TAG/bin/uqctl" integrations check --no-programs uq/)
         echo "$out"
         case "$out" in ok:*) ;; *) echo "uqctl did not say ok"; exit 1 ;; esac
-  # Dependency advisories
-  - name: deny-cargo.toml
+  # Dependency advisories, for each of the three Cargo projects
+  - name: deny
     image: rust:1
     env:
       CARGO_HOME: /cache/cargo
@@ -86,28 +86,6 @@ steps:
       - |
         # cargo-deny
         cargo install --locked cargo-deny --root /cache/tools
-        /cache/tools/bin/cargo-deny check advisories
-  # Dependency advisories
-  - name: deny-cargo.toml-2
-    image: rust:1
-    env:
-      CARGO_HOME: /cache/cargo
-      RUSTUP_HOME: /usr/local/rustup
-    commands:
-      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
-      - |
-        # cargo-deny
-        cargo install --locked cargo-deny --root /cache/tools
-        /cache/tools/bin/cargo-deny check advisories
-  # Dependency advisories
-  - name: deny-cargo.toml-3
-    image: rust:1
-    env:
-      CARGO_HOME: /cache/cargo
-      RUSTUP_HOME: /usr/local/rustup
-    commands:
-      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
-      - |
-        # cargo-deny
-        cargo install --locked cargo-deny --root /cache/tools
-        /cache/tools/bin/cargo-deny check advisories
+      - /cache/tools/bin/cargo-deny --manifest-path src-tauri/Cargo.toml check advisories
+      - /cache/tools/bin/cargo-deny --manifest-path crates/emobie-inputd/Cargo.toml check advisories
+      - /cache/tools/bin/cargo-deny --manifest-path crates/emobie-provider/Cargo.toml check advisories
