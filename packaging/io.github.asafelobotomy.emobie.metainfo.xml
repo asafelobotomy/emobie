@@ -58,6 +58,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.11.14" date="2026-12-29">
+      <description><p>A malformed message from another program can no longer cut emobie off from D-Bus (security update of the zbus library).</p></description>
+    </release>
     <release version="0.11.13" date="2026-12-26">
       <description><p>The files that build and check emobie are updated. Nothing changes in how it looks or works.</p></description>
     </release>
